@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <linearGradient id="ogBg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#061821"/>
+      <stop offset="55%" stop-color="#0B2635"/>
+      <stop offset="100%" stop-color="#082F44"/>
+    </linearGradient>
+    <radialGradient id="ogGlow" cx="78%" cy="35%" r="55%">
+      <stop offset="0%" stop-color="#0EA5E9" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#0EA5E9" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#ogBg)"/>
+  <rect width="1200" height="630" fill="url(#ogGlow)"/>
+
+  <!-- Brand Mark -->
+  <g transform="translate(88, 92)">
+    <rect width="72" height="72" rx="18" fill="#0EA5E9" fill-opacity="0.16" stroke="#38BDF8" stroke-width="2"/>
+    <path d="M36 12C36 12 18 30 18 40.5C18 49.6 26.06 56 36 56C45.94 56 54 49.6 54 40.5C54 30 36 12 36 12Z" stroke="#38BDF8" stroke-width="3"/>
+    <path d="M24.5 40.5C27.8 35.2 31.6 33 36 33C40.4 33 44.2 35.2 47.5 40.5C44.2 45.8 40.4 48 36 48C31.6 48 27.8 45.8 24.5 40.5Z" stroke="#7DD3FC" stroke-width="2.4"/>
+    <circle cx="36" cy="40.5" r="3.4" fill="#7DD3FC"/>
+    <text x="92" y="36" fill="#FFFFFF" font-family="sans-serif" font-size="28" font-weight="800" letter-spacing="1">AGUA VISIONS</text>
+    <text x="92" y="60" fill="#38BDF8" font-family="monospace" font-size="16" font-weight="600" letter-spacing="5">TRADING • PHILIPPINES</text>
+  </g>
+
+  <!-- Main Title -->
+  <text x="88" y="270" fill="#FFFFFF" font-family="sans-serif" font-size="62" font-weight="800">Clearer Vision.</text>
+  <text x="88" y="344" fill="#7DD3FC" font-family="sans-serif" font-size="62" font-weight="800">Trusted Medicine &amp; Supply.</text>
+  <text x="88" y="414" fill="#CBD5E1" font-family="sans-serif" font-size="25" font-weight="500">Pharmaceuticals • Ophthalmic Eye Drops • Office &amp; Institutional Supplies</text>
+
+  <!-- Bottom Credentials Pill Row -->
+  <g transform="translate(88, 480)">
+    <rect width="310" height="54" rx="27" fill="#FFFFFF" fill-opacity="0.08" stroke="#38BDF8" stroke-opacity="0.4"/>
+    <text x="30" y="34" fill="#E0F2FE" font-family="monospace" font-size="18" font-weight="600">PhilGEPS &amp; FDA Compliant</text>
+
+    <rect x="330" width="380" height="54" rx="27" fill="#FFFFFF" fill-opacity="0.08" stroke="#2DD4BF" stroke-opacity="0.4"/>
+    <text x="360" y="34" fill="#CCFBF1" font-family="monospace" font-size="18" font-weight="600">Aringay, La Union • 0916-640-9398</text>
+  </g>
+</svg>

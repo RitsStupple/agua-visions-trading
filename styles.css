@@ -2264,3 +2264,387 @@ body.is-ready .line-inner {
     transform: none !important;
   }
 }
+
+
+/* ==========================================================================
+   CATALOG LIVE SEARCH, EMPTY STATE & DIRECTIONS LINK
+   ========================================================================== */
+.catalog-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.catalog-search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: min(390px, 100%);
+}
+
+.search-icon {
+  position: absolute;
+  left: 14px;
+  color: var(--ink-400);
+  pointer-events: none;
+}
+
+.catalog-search-input {
+  width: 100%;
+  padding: 10px 36px 10px 40px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: #FFFFFF;
+  font-size: 0.86rem;
+  color: var(--ink-950);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.catalog-search-input:focus {
+  outline: none;
+  border-color: var(--aqua-500);
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.14);
+}
+
+.search-clear-btn {
+  position: absolute;
+  right: 10px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--bg-subtle);
+  color: var(--ink-600);
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+.search-clear-btn[hidden] {
+  display: none;
+}
+
+.catalog-empty-state {
+  margin-top: 18px;
+  padding: 38px 24px;
+  border-radius: var(--radius-lg);
+  background: #FFFFFF;
+  border: 1px dashed var(--border-strong);
+  text-align: center;
+}
+
+.catalog-empty-state[hidden] {
+  display: none;
+}
+
+.catalog-empty-state p {
+  font-size: 1.05rem;
+  color: var(--ink-950);
+  margin-bottom: 6px;
+}
+
+.catalog-empty-state span {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--ink-600);
+  max-width: 54ch;
+  margin: 0 auto 20px;
+}
+
+.empty-state-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.map-directions-link {
+  margin-top: 4px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--aqua-400);
+  display: inline-block;
+}
+
+.map-directions-link:hover {
+  text-decoration: underline;
+}
+
+/* Anti-bot honeypot trap */
+.hp-trap {
+  position: absolute !important;
+  left: -9999px !important;
+  width: 1px !important;
+  height: 1px !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Confirmation Dispatch Buttons & Drawer Print Button */
+.success-content {
+  flex: 1;
+}
+
+.success-dispatch-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.dispatch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: var(--radius-pill);
+  font-size: 0.8rem;
+  font-weight: 700;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.dispatch-btn:hover {
+  transform: translateY(-1px);
+}
+
+.dispatch-btn.primary {
+  background: #065F46;
+  color: #FFFFFF;
+}
+
+.dispatch-btn.messenger {
+  background: #0284C7;
+  color: #FFFFFF;
+}
+
+.dispatch-btn.outline {
+  background: #FFFFFF;
+  border: 1px solid #6EE7B7;
+  color: #065F46;
+}
+
+.drawer-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.drawer-print-btn {
+  font-size: 0.85rem;
+  padding: 10px 16px;
+}
+
+/* ==========================================================================
+   FLOATING MESSENGER & CALL QUICK-CONNECT DOCK
+   ========================================================================== */
+.floating-contact-dock {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dock-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 16px;
+  border-radius: var(--radius-pill);
+  font-size: 0.84rem;
+  font-weight: 700;
+  box-shadow: 0 12px 28px -6px rgba(6, 24, 33, 0.28);
+  transition: transform 0.3s var(--ease-out-expo), box-shadow 0.3s ease;
+}
+
+.dock-pill:hover {
+  transform: translateY(-3px);
+}
+
+.dock-messenger {
+  background: linear-gradient(135deg, #0EA5E9, #0284C7);
+  color: #FFFFFF;
+}
+
+.dock-call {
+  background: #FFFFFF;
+  color: var(--ink-950);
+  border: 1px solid var(--border-strong);
+}
+
+@media (max-width: 640px) {
+  .catalog-controls {
+    width: 100%;
+    align-items: stretch;
+  }
+
+  .catalog-search-box {
+    width: 100%;
+  }
+
+  .floating-contact-dock {
+    right: 14px;
+    bottom: 14px;
+    gap: 8px;
+  }
+
+  .dock-call span {
+    display: none;
+  }
+
+  .dock-call {
+    padding: 11px;
+  }
+}
+
+/* ==========================================================================
+   OFFICIAL PRINTABLE A4 RFQ / CANVASS SLIP (@media print)
+   ========================================================================== */
+.print-rfq-sheet {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    font-size: 10.5pt;
+  }
+
+  .scroll-progress,
+  .page-loader,
+  .utility-bar,
+  .site-header,
+  main,
+  .site-footer,
+  .drawer-backdrop,
+  .quote-drawer,
+  .floating-contact-dock {
+    display: none !important;
+  }
+
+  .print-rfq-sheet {
+    display: block !important;
+    color: #0F172A;
+  }
+
+  .print-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid #0284C7;
+    margin-bottom: 16px;
+  }
+
+  .print-company {
+    font-size: 17pt;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: #061821;
+  }
+
+  .print-sub {
+    font-size: 9.5pt;
+    font-weight: 600;
+    color: #0284C7;
+    margin-top: 2px;
+  }
+
+  .print-contact {
+    font-size: 8.5pt;
+    color: #334155;
+    margin-top: 4px;
+  }
+
+  .print-doc-badge {
+    text-align: right;
+    padding: 8px 12px;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+  }
+
+  .print-doc-title {
+    font-size: 10pt;
+    font-weight: 800;
+    color: #061821;
+  }
+
+  .print-doc-meta {
+    font-family: var(--font-mono);
+    font-size: 8.5pt;
+    color: #334155;
+    margin-top: 2px;
+  }
+
+  .print-buyer-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 18px;
+    padding: 12px;
+    background: #F8FAFC;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    margin-bottom: 16px;
+    font-size: 9.5pt;
+  }
+
+  .print-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 16px;
+    font-size: 9.5pt;
+  }
+
+  .print-table th,
+  .print-table td {
+    border: 1px solid #94A3B8;
+    padding: 8px 9px;
+    text-align: left;
+  }
+
+  .print-table th {
+    background: #E0F2FE;
+    font-weight: 700;
+    color: #061821;
+  }
+
+  .print-notes-box {
+    padding: 10px 12px;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    min-height: 64px;
+    margin-bottom: 36px;
+    font-size: 9pt;
+  }
+
+  .print-notes-box p {
+    margin-top: 4px;
+    white-space: pre-wrap;
+  }
+
+  .print-signatures {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 42px;
+    margin-top: 42px;
+    font-size: 8.8pt;
+    text-align: center;
+  }
+
+  .sig-line {
+    border-bottom: 1px solid #0F172A;
+    height: 36px;
+    margin-bottom: 6px;
+  }
+}

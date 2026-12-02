@@ -9,8 +9,9 @@ Modern corporate & institutional distribution homepage for **Agua Visions Tradin
 ## Features
 
 - **Editorial Motion & Micro-Interactions:** Choreographed page curtain & line-mask headline reveal, `requestAnimationFrame` scroll progress bar, cursor-reactive spotlight cards, 3D lerped hero parallax, magnetic CTA buttons, and Expo-Out animated metric counters.
-- **Interactive Catalog & Quote Drawer:** Morphing pill category filter (`All`, `Eye Drops`, `Medicine`, `Office Supplies`) paired with a slide-over **Quote List** drawer that auto-populates the RFQ form.
-- **Zero Build Dependencies:** Pure semantic HTML5, modern CSS3, bespoke studio SVG artwork, and vanilla ES6+ JavaScript—deployable directly to GitHub Pages, Cloudflare Pages, Netlify, or any static host.
+- **Interactive Catalog, Live Search & Printable PDF Canvass:** Morphing pill category filter (`All`, `Eye Drops`, `Medicine`, `Office Supplies`) + instant SKU/product search, paired with a slide-over **Quote List** drawer and one-click **Official A4 Request for Quotation / Canvass Slip (PDF)** printing for hospital & LGU procurement officers.
+- **Multi-Channel Lead Capture:** Floating **Facebook Messenger & Call/Viber** quick-connect dock, 1-click pre-filled Email & Messenger RFQ dispatch, plus a ready-to-use Cloudflare Pages Function (`functions/api/quote.js`) supporting automated email notifications via `RESEND_API_KEY`.
+- **Security & Local SEO Hardened:** Strict Content Security Policy (`CSP`), zero `innerHTML` DOM sinks, anti-clickjacking `_headers`, anti-bot honeypot protection, custom SVG favicon, Open Graph banner, and `MedicalBusiness` JSON-LD structured data.
 
 ## Quick Start
 

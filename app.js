@@ -269,11 +269,18 @@
   const initCatalogFilter = () => {
     const tabList = document.getElementById('catalogFilterTabs');
     const glider = document.getElementById('filterGlider');
+    const searchInput = document.getElementById('catalogSearchInput');
+    const clearSearchBtn = document.getElementById('clearCatalogSearch');
+    const emptyState = document.getElementById('catalogEmptyState');
+    const resetFiltersBtn = document.getElementById('resetCatalogFilters');
     const tabs = tabList ? Array.from(tabList.querySelectorAll('.filter-tab')) : [];
     const cards = Array.from(document.querySelectorAll('.product-card'));
     const catalogSection = document.getElementById('catalog');
 
     if (!tabs.length || !cards.length) return;
+
+    let currentCategory = 'all';
+    let currentQuery = '';
 
     const positionGlider = (activeTab) => {
       if (!glider || !activeTab) return;
@@ -281,24 +288,24 @@
       glider.style.transform = `translate3d(${activeTab.offsetLeft}px, 0, 0)`;
     };
 
-    const setFilter = (category) => {
-      const matchingTab = tabs.find((t) => t.dataset.filter === category) || tabs[0];
-
-      tabs.forEach((tab) => {
-        const active = tab === matchingTab;
-        tab.classList.toggle('is-active', active);
-        tab.setAttribute('aria-selected', String(active));
-      });
-
-      positionGlider(matchingTab);
+    const applyCatalogFilters = (animate = true) => {
+      const normalizedQuery = currentQuery.trim().toLowerCase();
+      if (clearSearchBtn) {
+        clearSearchBtn.hidden = normalizedQuery.length === 0;
+      }
 
       let visibleIndex = 0;
       cards.forEach((card) => {
-        const match = category === 'all' || card.dataset.category === category;
-        if (match) {
+        const catMatch = currentCategory === 'all' || card.dataset.category === currentCategory;
+        let queryMatch = true;
+        if (normalizedQuery) {
+          const searchable = `${card.dataset.name || ''} ${card.dataset.sku || ''} ${card.textContent || ''}`.toLowerCase();
+          queryMatch = searchable.includes(normalizedQuery);
+        }
+
+        if (catMatch && queryMatch) {
           card.classList.remove('is-hidden', 'is-revealing');
-          if (!prefersReducedMotion) {
-            // Force reflow to replay crisp entrance stagger
+          if (animate && !prefersReducedMotion) {
             void card.offsetWidth;
             card.style.animationDelay = `${visibleIndex * 0.045}s`;
             card.classList.add('is-revealing');
@@ -309,6 +316,24 @@
           card.classList.remove('is-revealing');
         }
       });
+
+      if (emptyState) {
+        emptyState.hidden = visibleIndex > 0;
+      }
+    };
+
+    const setFilter = (category) => {
+      currentCategory = category;
+      const matchingTab = tabs.find((t) => t.dataset.filter === category) || tabs[0];
+
+      tabs.forEach((tab) => {
+        const active = tab === matchingTab;
+        tab.classList.toggle('is-active', active);
+        tab.setAttribute('aria-selected', String(active));
+      });
+
+      positionGlider(matchingTab);
+      applyCatalogFilters(true);
     };
 
     tabs.forEach((tab) => {
@@ -317,11 +342,37 @@
       });
     });
 
+    if (searchInput) {
+      searchInput.addEventListener('input', () => {
+        currentQuery = searchInput.value;
+        applyCatalogFilters(false);
+      });
+    }
+
+    if (clearSearchBtn && searchInput) {
+      clearSearchBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        currentQuery = '';
+        applyCatalogFilters(true);
+        searchInput.focus();
+      });
+    }
+
+    if (resetFiltersBtn) {
+      resetFiltersBtn.addEventListener('click', () => {
+        if (searchInput) searchInput.value = '';
+        currentQuery = '';
+        setFilter('all');
+      });
+    }
+
     // External jump buttons (Hero chips, Division CTAs, Footer links)
     document.querySelectorAll('[data-jump-filter]').forEach((trigger) => {
       trigger.addEventListener('click', (e) => {
         e.preventDefault();
         const targetFilter = trigger.getAttribute('data-jump-filter') || 'all';
+        if (searchInput) searchInput.value = '';
+        currentQuery = '';
         setFilter(targetFilter);
         if (catalogSection) {
           catalogSection.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
@@ -381,10 +432,17 @@
     const closeBtn = document.getElementById('closeQuoteDrawer');
     const itemsContainer = document.getElementById('drawerItemsContainer');
     const applyBtn = document.getElementById('applyQuoteToForm');
+    const printDrawerBtn = document.getElementById('printDrawerRfqBtn');
+    const printSubmittedBtn = document.getElementById('printSubmittedRfqBtn');
+    const sendMailtoBtn = document.getElementById('sendMailtoBtn');
+    const copyMessengerBtn = document.getElementById('copyMessengerBtn');
+    const successMessageEl = document.getElementById('formSuccessMessage');
     const quoteNotesField = document.getElementById('quoteNotes');
     const quoteForm = document.getElementById('quoteForm');
     const successBanner = document.getElementById('formSuccessBanner');
     const refCodeEl = document.getElementById('inquiryRefCode');
+
+    let lastSubmittedSnapshot = null;
 
     const openDrawer = () => {
       if (!drawer || !backdrop) return;
@@ -590,10 +648,161 @@
       });
     }
 
-    // Form validation & animated confirmation
+    const categoryLabels = {
+      all: 'All 3 Divisions (Consolidated Order)',
+      eyedrops: 'Ophthalmic Care & Eye Drops',
+      medicine: 'Pharmaceuticals, Drugs & Medicines',
+      office: 'Office & Institutional Supplies',
+    };
+
+    const buildCurrentSnapshot = (customRef) => {
+      const fullName = document.getElementById('fullName')?.value.trim() || '';
+      const organization = document.getElementById('organization')?.value.trim() || '';
+      const workEmail = document.getElementById('workEmail')?.value.trim() || '';
+      const catKey = document.getElementById('interestCategory')?.value || 'all';
+      const notes = quoteNotesField?.value.trim() || '';
+      const items = Array.from(quoteItems.values()).map((it) => ({ ...it }));
+
+      return {
+        refCode: customRef || `#AVT-${Math.floor(1000 + Math.random() * 9000)}`,
+        dateStr: new Date().toLocaleDateString('en-PH', {
+          year: 'numeric',
+          month: 'short',
+          day: '2-digit',
+        }),
+        fullName,
+        organization,
+        workEmail,
+        categoryKey: catKey,
+        categoryLabel: categoryLabels[catKey] || categoryLabels.all,
+        notes,
+        items,
+      };
+    };
+
+    const buildPlainTextRfq = (snap) => {
+      const lines = [
+        `AGUA VISIONS TRADING — QUOTATION REQUEST (${snap.refCode})`,
+        `Date: ${snap.dateStr}`,
+        `Organization: ${snap.organization || 'N/A'}`,
+        `Contact Person: ${snap.fullName || 'N/A'}`,
+        `Email: ${snap.workEmail || 'N/A'}`,
+        `Primary Division: ${snap.categoryLabel}`,
+        '',
+      ];
+
+      if (snap.items.length > 0) {
+        lines.push('Requested Catalog Items:');
+        snap.items.forEach((it, idx) => {
+          lines.push(`${idx + 1}. [${it.sku}] ${it.name} — Qty: ${it.qty}`);
+        });
+        lines.push('');
+      }
+
+      if (snap.notes) {
+        lines.push('Notes / Specifications:');
+        lines.push(snap.notes);
+      }
+
+      return lines.join('\n');
+    };
+
+    const populateAndPrintRfq = (snapshotSource) => {
+      const snap = snapshotSource || buildCurrentSnapshot('#AVT-CANVASS');
+
+      const setText = (id, text) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+      };
+
+      setText('printRefNo', snap.refCode);
+      setText('printDate', snap.dateStr);
+      setText('printBuyerOrg', snap.organization || '_______________________________');
+      setText('printBuyerName', snap.fullName || '_______________________________');
+      setText('printBuyerEmail', snap.workEmail || '_______________________________');
+      setText('printBuyerCategory', snap.categoryLabel);
+      setText('printExtraNotes', snap.notes || 'None specified.');
+
+      const tbody = document.getElementById('printTableBody');
+      if (tbody) {
+        tbody.replaceChildren();
+        const rowsToRender = snap.items.length > 0 ? snap.items : [];
+
+        rowsToRender.forEach((item, index) => {
+          const tr = document.createElement('tr');
+          const cells = [
+            String(index + 1),
+            item.sku,
+            item.name,
+            String(item.qty),
+            '',
+            '',
+          ];
+          cells.forEach((val) => {
+            const td = document.createElement('td');
+            td.textContent = val;
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+
+        // Add blank canvass lines up to at least 5 rows for manual additions
+        const minRows = Math.max(5, rowsToRender.length);
+        for (let i = rowsToRender.length; i < minRows; i += 1) {
+          const tr = document.createElement('tr');
+          for (let c = 0; c < 6; c += 1) {
+            const td = document.createElement('td');
+            td.textContent = c === 0 ? String(i + 1) : '\u00A0';
+            tr.appendChild(td);
+          }
+          tbody.appendChild(tr);
+        }
+      }
+
+      window.print();
+    };
+
+    if (printDrawerBtn) {
+      printDrawerBtn.addEventListener('click', () => {
+        populateAndPrintRfq(null);
+      });
+    }
+
+    if (printSubmittedBtn) {
+      printSubmittedBtn.addEventListener('click', () => {
+        populateAndPrintRfq(lastSubmittedSnapshot);
+      });
+    }
+
+    if (copyMessengerBtn) {
+      copyMessengerBtn.addEventListener('click', async () => {
+        const snap = lastSubmittedSnapshot || buildCurrentSnapshot();
+        const text = buildPlainTextRfq(snap);
+        const labelSpan = copyMessengerBtn.querySelector('span');
+
+        try {
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(text);
+            if (labelSpan) labelSpan.textContent = '✓ RFQ Copied! Opening Messenger...';
+          }
+        } catch {
+          // Clipboard permission denied — still open Messenger cleanly
+        }
+
+        window.open('https://m.me/aguavisionstrading', '_blank', 'noopener,noreferrer');
+        window.setTimeout(() => {
+          if (labelSpan) labelSpan.textContent = '💬 Copy & Open Messenger';
+        }, 3200);
+      });
+    }
+
+    // Form validation, serverless API dispatch & 1-click Email/Messenger/Print options
     if (quoteForm) {
-      quoteForm.addEventListener('submit', (e) => {
+      quoteForm.addEventListener('submit', async (e) => {
         e.preventDefault();
+
+        const honeypot = document.getElementById('hpGotcha');
+        if (honeypot && honeypot.value) return;
 
         const requiredIds = ['fullName', 'organization', 'workEmail'];
         let valid = true;
@@ -617,13 +826,49 @@
 
         if (!valid) return;
 
+        const generatedRef = `#AVT-${Math.floor(1000 + Math.random() * 9000)}`;
+        const snapshot = buildCurrentSnapshot(generatedRef);
+        lastSubmittedSnapshot = snapshot;
+
         if (refCodeEl) {
-          const randomCode = Math.floor(1000 + Math.random() * 9000);
-          refCodeEl.textContent = `#AVT-${randomCode}`;
+          refCodeEl.textContent = snapshot.refCode;
+        }
+
+        if (sendMailtoBtn) {
+          const subject = encodeURIComponent(`[RFQ ${snapshot.refCode}] ${snapshot.organization} — Agua Visions Trading`);
+          const body = encodeURIComponent(buildPlainTextRfq(snapshot));
+          sendMailtoBtn.href = `mailto:aguavisions@gmail.com?subject=${subject}&body=${body}`;
         }
 
         if (successBanner) {
           successBanner.hidden = false;
+        }
+
+        // Attempt serverless Cloudflare Pages Function delivery (/api/quote) if hosted there
+        try {
+          const resp = await fetch('/api/quote', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              refCode: snapshot.refCode,
+              fullName: snapshot.fullName,
+              organization: snapshot.organization,
+              workEmail: snapshot.workEmail,
+              interestCategory: snapshot.categoryKey,
+              quoteNotes: buildPlainTextRfq(snapshot),
+              _gotcha: '',
+            }),
+          });
+
+          if (resp.ok) {
+            const result = await resp.json();
+            if (result.deliveredVia === 'email_api' && successMessageEl) {
+              successMessageEl.textContent =
+                'Your itemized RFQ has been emailed directly to Agua Visions Trading! You can also message us on Messenger or save your official PDF canvass slip below:';
+            }
+          }
+        } catch {
+          // Running locally or on static GitHub Pages — Email/Messenger/PDF buttons work immediately
         }
 
         quoteForm.reset();

@@ -5,8 +5,46 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Agua Visions Trading — Medicines, Eye Drops &amp; Office Supplies | Philippines</title>
   <meta name="description" content="Agua Visions Trading (Aringay, La Union) is a trusted Philippine importer, distributor, and PhilGEPS-accredited supplier of pharmaceutical medicines, ophthalmic eye drops, and institutional office supplies." />
+  <meta name="theme-color" content="#071921" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
+
+  <!-- Favicon & Social Open Graph -->
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="en_PH" />
+  <meta property="og:site_name" content="Agua Visions Trading" />
+  <meta property="og:title" content="Agua Visions Trading — Medicines, Eye Drops &amp; Office Supplies" />
+  <meta property="og:description" content="PhilGEPS-accredited &amp; FDA-compliant distributor in Aringay, La Union supplying hospitals, eye clinics, pharmacies, LGUs, and offices across the Philippines." />
+  <meta property="og:image" content="assets/og-banner.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Agua Visions Trading — Medicines, Eye Drops &amp; Office Supplies" />
+  <meta name="twitter:description" content="Pharmaceutical medicines, sterile ophthalmic eye drops, and institutional office supplies from one accredited Philippine partner." />
+  <meta name="twitter:image" content="assets/og-banner.svg" />
+
+  <!-- Structured Data: LocalBusiness / Medical & Commercial Distributor -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "MedicalBusiness",
+    "name": "Agua Visions Trading",
+    "description": "Philippine importer, wholesaler, and PhilGEPS-accredited supplier of pharmaceutical medicines, sterile ophthalmic eye drops, and institutional office supplies.",
+    "telephone": "+63-916-640-9398",
+    "email": "aguavisions@gmail.com",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "2DD Building, San Benito Sur",
+      "addressLocality": "Aringay",
+      "addressRegion": "La Union",
+      "postalCode": "2503",
+      "addressCountry": "PH"
+    },
+    "areaServed": "Philippines",
+    "sameAs": [
+      "https://www.facebook.com/aguavisionstrading"
+    ]
+  }
+  </script>
 
   <!-- Preconnect & Google Fonts: Plus Jakarta Sans + Instrument Serif + JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -380,21 +418,39 @@
             <h2 class="section-title">Featured Essentials Ready for <em>Quotation.</em></h2>
           </div>
 
-          <!-- Animated Sliding Pill Filter Bar -->
-          <div class="filter-tabs" id="catalogFilterTabs" role="tablist" aria-label="Filter products by category">
-            <span class="filter-glider" id="filterGlider" aria-hidden="true"></span>
-            <button type="button" class="filter-tab is-active" role="tab" aria-selected="true" data-filter="all">
-              All Essentials <span class="tab-count">9</span>
-            </button>
-            <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="eyedrops">
-              Eye Drops <span class="tab-count">3</span>
-            </button>
-            <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="medicine">
-              Medicine <span class="tab-count">3</span>
-            </button>
-            <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="office">
-              Office Supplies <span class="tab-count">3</span>
-            </button>
+          <div class="catalog-controls">
+            <div class="catalog-search-box">
+              <svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <input
+                type="search"
+                id="catalogSearchInput"
+                class="catalog-search-input"
+                placeholder="Search product or SKU (e.g. hyaluronate, bond paper)..."
+                maxlength="80"
+                aria-label="Search catalog products or SKU codes"
+              />
+              <button type="button" class="search-clear-btn" id="clearCatalogSearch" aria-label="Clear search" hidden>✕</button>
+            </div>
+
+            <!-- Animated Sliding Pill Filter Bar -->
+            <div class="filter-tabs" id="catalogFilterTabs" role="tablist" aria-label="Filter products by category">
+              <span class="filter-glider" id="filterGlider" aria-hidden="true"></span>
+              <button type="button" class="filter-tab is-active" role="tab" aria-selected="true" data-filter="all">
+                All Essentials <span class="tab-count">9</span>
+              </button>
+              <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="eyedrops">
+                Eye Drops <span class="tab-count">3</span>
+              </button>
+              <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="medicine">
+                Medicine <span class="tab-count">3</span>
+              </button>
+              <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="office">
+                Office Supplies <span class="tab-count">3</span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -650,6 +706,15 @@
           </article>
         </div>
 
+        <div class="catalog-empty-state" id="catalogEmptyState" hidden>
+          <p><strong>No featured items match your current search.</strong></p>
+          <span>Agua Visions Trading stocks 1,200+ pharma, ophthalmic, and office SKUs—send us your exact item name below for an immediate quotation.</span>
+          <div class="empty-state-actions">
+            <button type="button" class="btn btn-outline" id="resetCatalogFilters">Reset Search &amp; Filters</button>
+            <a href="#quote-section" class="btn btn-primary">Request Custom Item</a>
+          </div>
+        </div>
+
         <div class="catalog-bottom-banner reveal-up">
           <div class="banner-copy">
             <strong>Looking for a specific generic drug, ophthalmic brand, or PhilGEPS bid quotation?</strong>
@@ -878,6 +943,9 @@
               <div class="contact-mini-card">
                 <span class="contact-mini-label">Principal Office Address</span>
                 <span class="contact-mini-val">2DD Bldg., San Benito Sur, Aringay, La Union, Philippines</span>
+                <a href="https://www.google.com/maps/search/?api=1&amp;query=San+Benito+Sur,+Aringay,+La+Union,+Philippines" target="_blank" rel="noopener noreferrer" class="map-directions-link">
+                  Open in Google Maps (Aringay, La Union) ↗
+                </a>
               </div>
               <div class="contact-mini-card">
                 <span class="contact-mini-label">Direct Mobile &amp; Email</span>
@@ -897,6 +965,9 @@
 
           <div class="quote-form-col">
             <form class="quote-form" id="quoteForm" novalidate>
+              <!-- Anti-bot honeypot field -->
+              <input type="text" name="_gotcha" id="hpGotcha" class="hp-trap" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
               <div class="form-row-2">
                 <div class="form-field">
                   <label for="fullName">Full Name *</label>
@@ -940,9 +1011,20 @@
 
               <div class="form-success-banner" id="formSuccessBanner" role="status" aria-live="polite" hidden>
                 <div class="success-icon">✓</div>
-                <div>
-                  <strong>Quotation Request Logged — Ref <span id="inquiryRefCode">#AVT-8492</span></strong>
-                  <p>Thank you! Our Agua Visions Trading sales desk will review your item list and respond promptly. For urgent orders, call <strong>0916-640-9398</strong> or message us on <a href="https://www.facebook.com/aguavisionstrading" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;font-weight:700;">Facebook</a>.</p>
+                <div class="success-content">
+                  <strong>Quotation Request Ready — Ref <span id="inquiryRefCode">#AVT-8492</span></strong>
+                  <p id="formSuccessMessage">Your itemized RFQ has been prepared. Choose your preferred instant dispatch channel below or save an official PDF canvass sheet:</p>
+                  <div class="success-dispatch-actions">
+                    <a href="mailto:aguavisions@gmail.com" id="sendMailtoBtn" class="dispatch-btn primary">
+                      <span>✉ Send via Email App</span>
+                    </a>
+                    <button type="button" id="copyMessengerBtn" class="dispatch-btn messenger">
+                      <span>💬 Copy &amp; Open Messenger</span>
+                    </button>
+                    <button type="button" id="printSubmittedRfqBtn" class="dispatch-btn outline">
+                      <span>🖨 Print / Save PDF Slip</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             </form>
@@ -1040,12 +1122,99 @@
     </div>
 
     <div class="drawer-footer">
+      <button type="button" class="btn btn-outline btn-full drawer-print-btn" id="printDrawerRfqBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 6 2 18 2 18 9"/>
+          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+          <rect x="6" y="14" width="12" height="8"/>
+        </svg>
+        <span>Print / Save RFQ Canvass (PDF)</span>
+      </button>
       <button type="button" class="btn btn-primary btn-full" id="applyQuoteToForm">
         <span>Proceed to Request Quotation</span>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
       </button>
     </div>
   </aside>
+
+  <!-- FLOATING MESSENGER & CALL QUICK-CONNECT DOCK -->
+  <div class="floating-contact-dock" aria-label="Quick Contact Shortcuts">
+    <a
+      href="https://m.me/aguavisionstrading"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="dock-pill dock-messenger"
+      title="Message Agua Visions Trading on Facebook Messenger"
+    >
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 2C6.36 2 2 6.13 2 11.7c0 2.91 1.19 5.44 3.14 7.17.16.13.26.35.27.57l.05 1.78c.04.57.61.94 1.13.71l1.98-.87c.17-.08.36-.1.55-.06.91.25 1.87.38 2.88.38 5.64 0 10-4.13 10-9.7C22 6.13 17.64 2 12 2zm5.89 7.57-2.93 4.67c-.47.74-1.48.92-2.17.4l-2.33-1.75a.6.6 0 0 0-.72 0l-3.15 2.39c-.42.32-.97-.18-.69-.63l2.93-4.67c.47-.74 1.48-.92 2.17-.4l2.33 1.75a.6.6 0 0 0 .72 0l3.15-2.39c.42-.32.97.18.69.63z"/>
+      </svg>
+      <span>Messenger</span>
+    </a>
+    <a
+      href="tel:+639166409398"
+      class="dock-pill dock-call"
+      title="Call or Viber Agua Visions Trading: 0916-640-9398"
+    >
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+      </svg>
+      <span>0916-640-9398</span>
+    </a>
+  </div>
+
+  <!-- PRINT-ONLY OFFICIAL A4 REQUEST FOR QUOTATION / CANVASS SLIP -->
+  <section class="print-rfq-sheet" id="printRfqSheet" aria-hidden="true">
+    <div class="print-header">
+      <div>
+        <h1 class="print-company">AGUA VISIONS TRADING</h1>
+        <p class="print-sub">Pharmaceuticals • Ophthalmic Care &amp; Eye Drops • Office &amp; Institutional Supplies</p>
+        <p class="print-contact">2DD Bldg., San Benito Sur, Aringay, La Union, Philippines • Mobile: 0916-640-9398 • Email: aguavisions@gmail.com</p>
+      </div>
+      <div class="print-doc-badge">
+        <div class="print-doc-title">REQUEST FOR QUOTATION</div>
+        <div class="print-doc-meta">Ref: <span id="printRefNo">#AVT-DRAFT</span></div>
+        <div class="print-doc-meta">Date: <span id="printDate"></span></div>
+      </div>
+    </div>
+
+    <div class="print-buyer-grid">
+      <div><strong>Purchasing Entity / Organization:</strong> <span id="printBuyerOrg">_______________________________</span></div>
+      <div><strong>Requested By:</strong> <span id="printBuyerName">_______________________________</span></div>
+      <div><strong>Email / Contact:</strong> <span id="printBuyerEmail">_______________________________</span></div>
+      <div><strong>Primary Supply Category:</strong> <span id="printBuyerCategory">All Divisions</span></div>
+    </div>
+
+    <table class="print-table">
+      <thead>
+        <tr>
+          <th style="width: 7%">#</th>
+          <th style="width: 18%">SKU Code</th>
+          <th style="width: 41%">Item Description / Specification</th>
+          <th style="width: 10%">Qty</th>
+          <th style="width: 12%">Unit Price</th>
+          <th style="width: 12%">Total (PHP)</th>
+        </tr>
+      </thead>
+      <tbody id="printTableBody"></tbody>
+    </table>
+
+    <div class="print-notes-box">
+      <strong>Additional Notes / Custom PR Specifications:</strong>
+      <p id="printExtraNotes">None specified.</p>
+    </div>
+
+    <div class="print-signatures">
+      <div class="sig-col">
+        <div class="sig-line"></div>
+        <span>Requested / Canvassed By (Signature over Printed Name)</span>
+      </div>
+      <div class="sig-col">
+        <div class="sig-line"></div>
+        <span>Quoted By — Agua Visions Trading Authorized Representative</span>
+      </div>
+    </div>
+  </section>
 
   <script src="app.js"></script>
 </body>
