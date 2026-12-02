@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Agua Visions Trading — Medicines, Eye Drops &amp; Office Supplies | Philippines</title>
   <meta name="description" content="Agua Visions Trading (Aringay, La Union) is a trusted Philippine importer, distributor, and PhilGEPS-accredited supplier of pharmaceutical medicines, ophthalmic eye drops, and institutional office supplies." />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
 
   <!-- Preconnect & Google Fonts: Plus Jakarta Sans + Instrument Serif + JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -898,18 +900,18 @@
               <div class="form-row-2">
                 <div class="form-field">
                   <label for="fullName">Full Name *</label>
-                  <input type="text" id="fullName" name="fullName" placeholder="e.g. Juan Dela Cruz" required />
+                  <input type="text" id="fullName" name="fullName" placeholder="e.g. Juan Dela Cruz" maxlength="100" autocomplete="name" required />
                 </div>
                 <div class="form-field">
                   <label for="organization">Hospital / Clinic / Pharmacy / Office *</label>
-                  <input type="text" id="organization" name="organization" placeholder="e.g. St. Jude Eye &amp; Medical Clinic" required />
+                  <input type="text" id="organization" name="organization" placeholder="e.g. St. Jude Eye &amp; Medical Clinic" maxlength="140" autocomplete="organization" required />
                 </div>
               </div>
 
               <div class="form-row-2">
                 <div class="form-field">
                   <label for="workEmail">Email Address *</label>
-                  <input type="email" id="workEmail" name="workEmail" placeholder="name@organization.ph" required />
+                  <input type="email" id="workEmail" name="workEmail" placeholder="name@organization.ph" maxlength="120" autocomplete="email" required />
                 </div>
                 <div class="form-field">
                   <label for="interestCategory">Primary Supply Category</label>
@@ -924,7 +926,7 @@
 
               <div class="form-field">
                 <label for="quoteNotes">Items Needed / RFQ Details / Quantities</label>
-                <textarea id="quoteNotes" name="quoteNotes" rows="4" placeholder="Type your needed medicines, eye drops, or office supplies—or click '+ Add to Quote' on any catalog product above to auto-fill here..."></textarea>
+                <textarea id="quoteNotes" name="quoteNotes" rows="4" maxlength="2000" placeholder="Type your needed medicines, eye drops, or office supplies—or click '+ Add to Quote' on any catalog product above to auto-fill here..."></textarea>
               </div>
 
               <button type="submit" class="btn btn-primary btn-lg btn-full btn-magnetic" data-magnetic>

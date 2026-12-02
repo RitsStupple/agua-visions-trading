@@ -427,9 +427,17 @@
         const sku = btn.getAttribute('data-add-sku');
         const inList = sku && quoteItems.has(sku);
         btn.classList.toggle('is-added', Boolean(inList));
-        btn.innerHTML = inList
-          ? `<span>✓ In Quote (${quoteItems.get(sku).qty})</span>`
-          : `<span class="btn-plus">+</span> Add to Quote`;
+        btn.replaceChildren();
+        if (inList) {
+          const span = document.createElement('span');
+          span.textContent = `✓ In Quote (${quoteItems.get(sku).qty})`;
+          btn.appendChild(span);
+        } else {
+          const plus = document.createElement('span');
+          plus.className = 'btn-plus';
+          plus.textContent = '+';
+          btn.append(plus, document.createTextNode(' Add to Quote'));
+        }
       });
     };
 
@@ -446,32 +454,68 @@
 
     const renderDrawer = () => {
       if (!itemsContainer) return;
+      itemsContainer.replaceChildren();
 
       if (quoteItems.size === 0) {
-        itemsContainer.innerHTML = `
-          <div class="drawer-empty">
-            <p>Your quote list is currently empty.</p>
-            <span>Click <strong>+ Add to Quote</strong> on any medicine, eye drop, or office supply item to build an itemized request.</span>
-          </div>
-        `;
+        const emptyWrap = document.createElement('div');
+        emptyWrap.className = 'drawer-empty';
+
+        const p = document.createElement('p');
+        p.textContent = 'Your quote list is currently empty.';
+
+        const hint = document.createElement('span');
+        hint.append(document.createTextNode('Click '));
+        const strong = document.createElement('strong');
+        strong.textContent = '+ Add to Quote';
+        hint.append(
+          strong,
+          document.createTextNode(' on any medicine, eye drop, or office supply item to build an itemized request.')
+        );
+
+        emptyWrap.append(p, hint);
+        itemsContainer.appendChild(emptyWrap);
         return;
       }
 
-      itemsContainer.innerHTML = '';
       quoteItems.forEach((item) => {
         const row = document.createElement('div');
         row.className = 'drawer-item';
-        row.innerHTML = `
-          <div>
-            <div class="drawer-item-title">${item.name}</div>
-            <div class="drawer-item-sku">${item.sku}</div>
-          </div>
-          <div class="drawer-qty-controls">
-            <button type="button" class="qty-btn" data-qty-action="dec" data-sku="${item.sku}" aria-label="Decrease quantity">−</button>
-            <span class="qty-val">${item.qty}</span>
-            <button type="button" class="qty-btn" data-qty-action="inc" data-sku="${item.sku}" aria-label="Increase quantity">+</button>
-          </div>
-        `;
+
+        const infoDiv = document.createElement('div');
+        const titleEl = document.createElement('div');
+        titleEl.className = 'drawer-item-title';
+        titleEl.textContent = item.name;
+
+        const skuEl = document.createElement('div');
+        skuEl.className = 'drawer-item-sku';
+        skuEl.textContent = item.sku;
+        infoDiv.append(titleEl, skuEl);
+
+        const controlsDiv = document.createElement('div');
+        controlsDiv.className = 'drawer-qty-controls';
+
+        const decBtn = document.createElement('button');
+        decBtn.type = 'button';
+        decBtn.className = 'qty-btn';
+        decBtn.setAttribute('data-qty-action', 'dec');
+        decBtn.setAttribute('data-sku', item.sku);
+        decBtn.setAttribute('aria-label', 'Decrease quantity');
+        decBtn.textContent = '−';
+
+        const qtySpan = document.createElement('span');
+        qtySpan.className = 'qty-val';
+        qtySpan.textContent = String(item.qty);
+
+        const incBtn = document.createElement('button');
+        incBtn.type = 'button';
+        incBtn.className = 'qty-btn';
+        incBtn.setAttribute('data-qty-action', 'inc');
+        incBtn.setAttribute('data-sku', item.sku);
+        incBtn.setAttribute('aria-label', 'Increase quantity');
+        incBtn.textContent = '+';
+
+        controlsDiv.append(decBtn, qtySpan, incBtn);
+        row.append(infoDiv, controlsDiv);
         itemsContainer.appendChild(row);
       });
     };
