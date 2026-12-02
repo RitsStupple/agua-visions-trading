@@ -80,16 +80,31 @@
     const nav = document.getElementById('mainNav');
     if (!toggleBtn || !nav) return;
 
-    toggleBtn.addEventListener('click', () => {
+    const closeMenu = () => {
+      nav.classList.remove('is-open');
+      toggleBtn.setAttribute('aria-expanded', 'false');
+    };
+
+    toggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
       const isOpen = nav.classList.toggle('is-open');
       toggleBtn.setAttribute('aria-expanded', String(isOpen));
     });
 
     nav.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', () => {
-        nav.classList.remove('is-open');
-        toggleBtn.setAttribute('aria-expanded', 'false');
-      });
+      link.addEventListener('click', closeMenu);
+    });
+
+    document.addEventListener('click', (e) => {
+      if (nav.classList.contains('is-open') && !nav.contains(e.target) && !toggleBtn.contains(e.target)) {
+        closeMenu();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && nav.classList.contains('is-open')) {
+        closeMenu();
+      }
     });
   };
 
@@ -322,7 +337,7 @@
       }
     };
 
-    const setFilter = (category) => {
+    const setFilter = (category, shouldCenterTab = false) => {
       currentCategory = category;
       const matchingTab = tabs.find((t) => t.dataset.filter === category) || tabs[0];
 
@@ -333,12 +348,19 @@
       });
 
       positionGlider(matchingTab);
+      if (shouldCenterTab && tabList && matchingTab && tabList.scrollWidth > tabList.clientWidth) {
+        const targetScroll = matchingTab.offsetLeft - (tabList.clientWidth - matchingTab.offsetWidth) / 2;
+        tabList.scrollTo({
+          left: Math.max(0, targetScroll),
+          behavior: prefersReducedMotion ? 'auto' : 'smooth',
+        });
+      }
       applyCatalogFilters(true);
     };
 
     tabs.forEach((tab) => {
       tab.addEventListener('click', () => {
-        setFilter(tab.dataset.filter || 'all');
+        setFilter(tab.dataset.filter || 'all', true);
       });
     });
 
@@ -447,6 +469,7 @@
     const openDrawer = () => {
       if (!drawer || !backdrop) return;
       backdrop.hidden = false;
+      document.body.classList.add('is-drawer-open');
       window.requestAnimationFrame(() => {
         backdrop.classList.add('is-visible');
         drawer.classList.add('is-open');
@@ -459,6 +482,7 @@
       backdrop.classList.remove('is-visible');
       drawer.classList.remove('is-open');
       drawer.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('is-drawer-open');
       window.setTimeout(() => {
         if (!drawer.classList.contains('is-open')) {
           backdrop.hidden = true;
