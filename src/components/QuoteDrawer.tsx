@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, ArrowUp, Check, MessageCircle, Minus, Phone, Plus, Printer, X } from 'lucide-react';
-import { AnimatePresence, motion } from 'framer-motion';
 import type { QuoteItem, RfqSnapshot } from './QuoteSection';
 import type { ProductCategory } from '../data/catalog';
 
@@ -40,24 +39,16 @@ export function QuoteDrawer({
     };
   }, [open, onClose]);
 
+  if (!open) return null;
   return (
-    <AnimatePresence>
-      {open && (
         <div className="no-print">
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+          <div
             onClick={onClose}
-            className="fixed inset-0 z-50 bg-[#040D13]/60 backdrop-blur-xs"
+            className="fixed inset-0 z-50 bg-[#040D13]/60"
           />
-          <motion.aside
-            initial={{ x: '100%' }}
-            animate={{ x: 0 }}
-            exit={{ x: '100%' }}
-            transition={{ type: 'spring', stiffness: 360, damping: 36 }}
+          <aside
             aria-label="Your Quote List"
-            className="fixed top-0 right-0 bottom-0 z-50 w-[min(430px,100vw)] h-[100dvh] bg-white dark:bg-[#0B1D28] border-l border-slate-900/10 dark:border-sky-300/15 shadow-2xl flex flex-col"
+            className="drawer-entrance fixed top-0 right-0 bottom-0 z-50 w-[min(430px,100vw)] h-[100dvh] bg-white dark:bg-[#0B1D28] border-l border-slate-900/10 dark:border-sky-300/15 shadow-2xl flex flex-col"
           >
             <div className="flex items-center justify-between px-6 py-5 border-b border-slate-900/8 dark:border-sky-300/12">
               <div>
@@ -138,10 +129,8 @@ export function QuoteDrawer({
                 <ArrowRight size={15} />
               </button>
             </div>
-          </motion.aside>
+          </aside>
         </div>
-      )}
-    </AnimatePresence>
   );
 }
 
@@ -167,13 +156,9 @@ export function FloatingChrome({
     <div className="no-print">
       {/* Actionable Toast Stack (Bottom-Left) */}
       <div className="fixed left-4 sm:left-6 bottom-20 sm:bottom-6 z-40 flex flex-col gap-2.5 max-w-[min(360px,calc(100vw-32px))] pointer-events-none">
-        <AnimatePresence>
           {toasts.map((t) => (
-            <motion.div
+            <div
               key={t.id}
-              initial={{ opacity: 0, y: 14, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 10, scale: 0.96 }}
               className="pointer-events-auto flex items-center gap-3 px-3.5 py-3 rounded-2xl bg-[#061821]/95 dark:bg-[#0B1D28]/96 border border-sky-400/30 text-white shadow-xl backdrop-blur-md"
             >
               <span className="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 grid place-items-center shrink-0">
@@ -193,27 +178,21 @@ export function FloatingChrome({
               >
                 View List
               </button>
-            </motion.div>
+            </div>
           ))}
-        </AnimatePresence>
       </div>
 
       {/* Back-to-Top Floating Button */}
-      <AnimatePresence>
         {showTop && (
-          <motion.button
+          <button
             type="button"
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 12 }}
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
             aria-label="Back to top"
             className="fixed right-4 sm:right-6 bottom-[76px] z-30 w-10 h-10 rounded-full bg-white dark:bg-[#0B1D28] border border-slate-900/15 dark:border-sky-300/20 text-slate-900 dark:text-sky-50 shadow-lg grid place-items-center hover:border-sky-500 hover:text-sky-600 hover:-translate-y-0.5 transition-all cursor-pointer"
           >
             <ArrowUp size={17} />
-          </motion.button>
+          </button>
         )}
-      </AnimatePresence>
 
       {/* Floating Messenger & Call Quick-Connect Dock */}
       <div className="fixed right-4 sm:right-6 bottom-4 sm:bottom-6 z-30 flex items-center gap-2.5">

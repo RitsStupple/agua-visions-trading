@@ -65,9 +65,6 @@ export default function App() {
   }, [theme]);
 
   const toggleTheme = useCallback(() => {
-    const root = document.documentElement;
-    root.classList.add('theme-transitioning');
-    window.setTimeout(() => root.classList.remove('theme-transitioning'), 340);
     setTheme((prev) => {
       const next = prev === 'dark' ? 'light' : 'dark';
       try {

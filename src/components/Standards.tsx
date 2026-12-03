@@ -1,36 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
-import { motion, useInView } from 'framer-motion';
 import { STANDARDS_METRICS, WORKFLOW_STEPS } from '../data/content';
-
-function AnimatedCounter({ target, decimals, suffix }: { target: number; decimals: number; suffix: string }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.4 });
-  const [val, setVal] = useState(0);
-
-  useEffect(() => {
-    if (!inView) return;
-    const duration = 1500;
-    const start = performance.now();
-    let raf = 0;
-
-    const tick = (now: number) => {
-      const p = Math.min((now - start) / duration, 1);
-      const eased = p === 1 ? 1 : 1 - Math.pow(2, -10 * p);
-      setVal(target * eased);
-      if (p < 1) raf = requestAnimationFrame(tick);
-    };
-
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [inView, target]);
-
-  return (
-    <span ref={ref}>
-      {decimals > 0 ? val.toFixed(decimals) : Math.round(val).toLocaleString()}
-      <span className="text-sky-400">{suffix}</span>
-    </span>
-  );
-}
 
 export function Standards() {
   return (
@@ -60,34 +28,25 @@ export function Standards() {
 
         {/* Metrics Bento */}
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-14">
-          {STANDARDS_METRICS.map((m, i) => (
-            <motion.div
+          {STANDARDS_METRICS.map((m) => (
+            <div
               key={m.title}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.5, delay: i * 0.07 }}
-              whileHover={{ y: -4 }}
               className="p-6 rounded-2xl bg-[#0B222E] dark:bg-[#0A1B26] border border-white/10 hover:border-sky-400/40 transition-colors"
             >
               <div className="text-4xl lg:text-[2.85rem] font-extrabold tracking-tight leading-none tabular-nums mb-3">
-                <AnimatedCounter target={m.target} decimals={m.decimals} suffix={m.suffix} />
+                {m.target.toLocaleString('en-PH', { minimumFractionDigits: m.decimals, maximumFractionDigits: m.decimals })}<span className="text-sky-400">{m.suffix}</span>
               </div>
               <div className="text-sm font-bold text-sky-50 mb-1.5">{m.title}</div>
               <p className="text-xs text-white/65 leading-relaxed">{m.note}</p>
-            </motion.div>
+            </div>
           ))}
         </div>
 
         {/* 4-Step Workflow */}
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-7 pt-11 border-t border-white/10">
-          {WORKFLOW_STEPS.map((step, i) => (
-            <motion.div
+          {WORKFLOW_STEPS.map((step) => (
+            <div
               key={step.num}
-              initial={{ opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.5, delay: i * 0.08 }}
               className="group"
             >
               <div className="w-10 h-10 rounded-xl bg-sky-400/12 border border-sky-400/30 group-hover:border-sky-400/70 group-hover:shadow-[0_0_20px_rgba(56,189,248,0.3)] font-mono text-xs font-bold text-sky-300 grid place-items-center mb-4 transition-all">
@@ -95,7 +54,7 @@ export function Standards() {
               </div>
               <h3 className="text-base font-bold text-white mb-2">{step.title}</h3>
               <p className="text-sm text-white/65 leading-relaxed">{step.desc}</p>
-            </motion.div>
+            </div>
           ))}
         </div>
       </div>

@@ -16,7 +16,6 @@ import {
   ShieldCheck,
   X,
 } from 'lucide-react';
-import { AnimatePresence, motion } from 'framer-motion';
 import { CATALOG_PRODUCTS, type CatalogProduct, type ProductCategory } from '../data/catalog';
 
 interface CatalogProps {
@@ -203,10 +202,8 @@ export function Catalog({ activeFilter, onFilterChange, quoteSkus, onAddToQuote 
                     }`}
                   >
                     {active && (
-                      <motion.span
-                        layoutId="catalogFilterPill"
+                      <span
                         className="absolute inset-0 rounded-full bg-white dark:bg-[#0B1D28] shadow-xs"
-                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                       />
                     )}
                     <span className="relative z-10 inline-flex items-center gap-1.5">
@@ -257,19 +254,14 @@ export function Catalog({ activeFilter, onFilterChange, quoteSkus, onAddToQuote 
                 : 'grid sm:grid-cols-2 lg:grid-cols-3 gap-5'
             }
           >
-            <AnimatePresence mode="popLayout">
               {filteredProducts.map((product) => {
                 const style = CAT_STYLES[product.category];
                 const isAdded = quoteSkus.has(product.sku);
 
                 if (viewMode === 'list') {
                   return (
-                    <motion.article
-                      layout
+                    <article
                       key={product.sku}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, scale: 0.98 }}
                       className="group rounded-2xl bg-white dark:bg-[#0B1D28] border border-slate-900/10 dark:border-sky-300/12 hover:border-sky-500/40 p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center gap-4 shadow-2xs hover:shadow-md transition-all"
                     >
                       <button
@@ -319,18 +311,13 @@ export function Catalog({ activeFilter, onFilterChange, quoteSkus, onAddToQuote 
                           <span>{isAdded ? 'Added (+1)' : 'Add to Quote'}</span>
                         </button>
                       </div>
-                    </motion.article>
+                    </article>
                   );
                 }
 
                 return (
-                  <motion.article
-                    layout
+                  <article
                     key={product.sku}
-                    initial={{ opacity: 0, y: 14 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.96 }}
-                    whileHover={{ y: -5 }}
                     className="group rounded-2xl bg-white dark:bg-[#0B1D28] border border-slate-900/10 dark:border-sky-300/12 hover:border-sky-500/40 p-5 flex flex-col shadow-2xs hover:shadow-[0_18px_40px_-12px_rgba(2,132,199,0.16)] dark:hover:shadow-[0_22px_48px_-12px_rgba(0,0,0,0.6)] transition-all"
                   >
                     <div className="flex items-center justify-between mb-3.5">
@@ -383,10 +370,9 @@ export function Catalog({ activeFilter, onFilterChange, quoteSkus, onAddToQuote 
                         </button>
                       </div>
                     </div>
-                  </motion.article>
+                  </article>
                 );
               })}
-            </AnimatePresence>
           </div>
         ) : (
           <div className="p-10 rounded-3xl bg-white dark:bg-[#0B1D28] border border-dashed border-slate-900/20 dark:border-sky-300/25 text-center">
@@ -439,24 +425,16 @@ export function Catalog({ activeFilter, onFilterChange, quoteSkus, onAddToQuote 
       </div>
 
       {/* Product Quick-View Specification Modal */}
-      <AnimatePresence>
         {quickViewProduct && (
           <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
+            <div
               onClick={() => setQuickViewProduct(null)}
               className="fixed inset-0 z-50 bg-[#040D13]/65 backdrop-blur-xs"
             />
-            <motion.div
+            <div
               role="dialog"
               aria-modal="true"
               aria-labelledby="qv-modal-title"
-              initial={{ opacity: 0, scale: 0.95, y: 12 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 12 }}
-              transition={{ duration: 0.24 }}
               className="fixed z-50 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(540px,calc(100vw-32px))] max-h-[calc(100dvh-48px)] overflow-y-auto rounded-3xl bg-white dark:bg-[#0B1D28] border border-slate-900/15 dark:border-sky-300/20 shadow-2xl"
             >
               <div className="flex items-center justify-between px-6 py-4 border-b border-slate-900/8 dark:border-sky-300/12">
@@ -548,10 +526,9 @@ export function Catalog({ activeFilter, onFilterChange, quoteSkus, onAddToQuote 
                   </button>
                 </div>
               </div>
-            </motion.div>
+            </div>
           </>
         )}
-      </AnimatePresence>
     </section>
   );
 }

@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, ClipboardList, Menu, Moon, Sun, X } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
 
 interface NavbarProps {
   theme: 'light' | 'dark';
@@ -19,26 +18,12 @@ const NAV_LINKS = [
 ];
 
 export function Navbar({ theme, onToggleTheme, quoteTotalUnits, onOpenDrawer }: NavbarProps) {
-  const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeId, setActiveId] = useState<string>('');
-  const [scrollProgress, setScrollProgress] = useState(0);
 
   useEffect(() => {
-    const onScroll = () => {
-      const top = window.scrollY || document.documentElement.scrollTop;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      setScrolled(top > 24);
-      setScrollProgress(max > 0 ? Math.min(Math.max(top / max, 0), 1) : 0);
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  useEffect(() => {
-    const sections = NAV_LINKS.map((l) => document.getElementById(l.href.slice(1))).filter(Boolean) as HTMLElement[];
-    if (!sections.length || !('IntersectionObserver' in window)) return;
+    if (!('IntersectionObserver' in window)) return;
+    const observed = new Set<HTMLElement>();
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -50,16 +35,28 @@ export function Navbar({ theme, onToggleTheme, quoteTotalUnits, onOpenDrawer }: 
       { rootMargin: '-22% 0px -58% 0px', threshold: [0.1, 0.25, 0.5] }
     );
 
-    sections.forEach((s) => observer.observe(s));
-    return () => observer.disconnect();
+    const observeSections = () => {
+      for (const { href } of NAV_LINKS) {
+        const section = document.getElementById(href.slice(1));
+        if (section && !observed.has(section)) {
+          observed.add(section);
+          observer.observe(section);
+        }
+      }
+      if (observed.size === NAV_LINKS.length) lazySections.disconnect();
+    };
+    const lazySections = new MutationObserver(observeSections);
+    const main = document.querySelector('main');
+    if (main) lazySections.observe(main, { childList: true });
+    observeSections();
+    return () => { observer.disconnect(); lazySections.disconnect(); };
   }, []);
 
   return (
-    <div className="no-print">
+    <div className="contents no-print">
       {/* Top Scroll Progress Hairline */}
       <div
-        className="fixed top-0 left-0 z-50 h-[3px] w-full origin-left bg-gradient-to-r from-teal-500 via-sky-500 to-sky-400 pointer-events-none"
-        style={{ transform: `scaleX(${scrollProgress})` }}
+        className="reading-progress fixed top-0 left-0 z-50 h-[3px] w-full origin-left bg-gradient-to-r from-teal-500 via-sky-500 to-sky-400 pointer-events-none"
         aria-hidden="true"
       />
 
@@ -67,7 +64,7 @@ export function Navbar({ theme, onToggleTheme, quoteTotalUnits, onOpenDrawer }: 
       <div className="bg-[#071921] dark:bg-[#030A0F] text-white/85 text-xs py-2 border-b border-white/10">
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 flex items-center justify-between gap-4 flex-wrap">
           <div className="flex items-center gap-2.5">
-            <span className="h-2 w-2 rounded-full bg-teal-400 shadow-[0_0_0_4px_rgba(45,212,191,0.22)] animate-pulse" />
+            <span className="h-2 w-2 rounded-full bg-teal-400 shadow-[0_0_0_4px_rgba(45,212,191,0.22)]" />
             <span>
               <strong className="text-white font-semibold">PhilGEPS Accredited &amp; FDA-Compliant Distributor</strong>{' '}
               <span className="hidden sm:inline">• Serving Hospitals, Clinics, LGUs &amp; Offices</span>
@@ -92,13 +89,9 @@ export function Navbar({ theme, onToggleTheme, quoteTotalUnits, onOpenDrawer }: 
         </div>
       </div>
 
-      {/* Sticky Glassmorphic Navigation */}
+      {/* Sticky navigation */}
       <header
-        className={`sticky top-0 z-40 transition-all duration-300 backdrop-blur-xl ${
-          scrolled
-            ? 'py-2.5 bg-white/92 dark:bg-[#071620]/90 border-b border-slate-900/10 dark:border-sky-300/12 shadow-[0_10px_30px_-12px_rgba(7,45,72,0.12)] dark:shadow-[0_12px_32px_-10px_rgba(0,0,0,0.55)]'
-            : 'py-4 bg-[#F3F8FC]/85 dark:bg-[#051018]/80 border-b border-transparent'
-        }`}
+        className="sticky top-0 z-40 border-b border-slate-900/10 bg-[#F3F8FC] py-3 shadow-xs dark:border-sky-300/12 dark:bg-[#071620]"
       >
         <div className="mx-auto max-w-[1240px] px-4 sm:px-6 flex items-center justify-between gap-4">
           {/* Brand Emblem */}
@@ -153,10 +146,8 @@ export function Navbar({ theme, onToggleTheme, quoteTotalUnits, onOpenDrawer }: 
                 >
                   {link.label}
                   {isActive && (
-                    <motion.span
-                      layoutId="activeNavUnderline"
+                    <span
                       className="absolute left-0 right-0 -bottom-0.5 h-[2px] rounded-full bg-sky-600 dark:bg-sky-400"
-                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
                     />
                   )}
                 </a>
@@ -174,29 +165,19 @@ export function Navbar({ theme, onToggleTheme, quoteTotalUnits, onOpenDrawer }: 
               title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
               className="w-10 h-10 rounded-full border border-slate-900/15 dark:border-sky-300/20 bg-white dark:bg-[#0B1D28] text-slate-700 dark:text-amber-300 grid place-items-center hover:border-sky-500 hover:scale-105 active:scale-95 transition-all shadow-xs cursor-pointer"
             >
-              <AnimatePresence mode="wait" initial={false}>
                 {theme === 'dark' ? (
-                  <motion.span
+                  <span
                     key="sun"
-                    initial={{ rotate: -90, scale: 0.5, opacity: 0 }}
-                    animate={{ rotate: 0, scale: 1, opacity: 1 }}
-                    exit={{ rotate: 90, scale: 0.5, opacity: 0 }}
-                    transition={{ duration: 0.22 }}
                   >
                     <Sun size={18} />
-                  </motion.span>
+                  </span>
                 ) : (
-                  <motion.span
+                  <span
                     key="moon"
-                    initial={{ rotate: 90, scale: 0.5, opacity: 0 }}
-                    animate={{ rotate: 0, scale: 1, opacity: 1 }}
-                    exit={{ rotate: -90, scale: 0.5, opacity: 0 }}
-                    transition={{ duration: 0.22 }}
                   >
                     <Moon size={18} />
-                  </motion.span>
+                  </span>
                 )}
-              </AnimatePresence>
             </button>
 
             {/* Quote List Drawer Button */}
@@ -207,11 +188,8 @@ export function Navbar({ theme, onToggleTheme, quoteTotalUnits, onOpenDrawer }: 
             >
               <ClipboardList size={17} className="text-sky-600 dark:text-sky-400" />
               <span className="hidden sm:inline">Quote List</span>
-              <motion.span
+              <span
                 key={quoteTotalUnits}
-                initial={{ scale: 0.7 }}
-                animate={{ scale: 1 }}
-                transition={{ type: 'spring', stiffness: 500, damping: 20 }}
                 className={`inline-grid place-items-center min-w-[22px] h-[22px] px-1.5 rounded-full font-mono text-xs font-bold ${
                   quoteTotalUnits > 0
                     ? 'bg-sky-600 text-white'
@@ -219,7 +197,7 @@ export function Navbar({ theme, onToggleTheme, quoteTotalUnits, onOpenDrawer }: 
                 }`}
               >
                 {quoteTotalUnits}
-              </motion.span>
+              </span>
             </button>
 
             {/* Primary CTA */}
@@ -236,6 +214,8 @@ export function Navbar({ theme, onToggleTheme, quoteTotalUnits, onOpenDrawer }: 
               type="button"
               onClick={() => setMobileOpen((v) => !v)}
               aria-label="Toggle Menu"
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-navigation"
               className="lg:hidden w-10 h-10 rounded-full border border-slate-900/15 dark:border-sky-300/20 bg-white dark:bg-[#0B1D28] text-slate-900 dark:text-white grid place-items-center cursor-pointer"
             >
               {mobileOpen ? <X size={19} /> : <Menu size={19} />}
@@ -244,14 +224,11 @@ export function Navbar({ theme, onToggleTheme, quoteTotalUnits, onOpenDrawer }: 
         </div>
 
         {/* Mobile Dropdown */}
-        <AnimatePresence>
           {mobileOpen && (
-            <motion.nav
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.22 }}
-              className="lg:hidden mx-4 mt-3 p-4 rounded-2xl bg-white/95 dark:bg-[#0B1D28]/95 backdrop-blur-xl border border-slate-900/10 dark:border-sky-300/20 shadow-xl flex flex-col gap-1"
+            <nav
+              id="mobile-navigation"
+              aria-label="Mobile navigation"
+              className="lg:hidden mx-4 mt-3 p-4 rounded-2xl bg-white dark:bg-[#0B1D28] border border-slate-900/10 dark:border-sky-300/20 shadow-md flex flex-col gap-1"
             >
               {NAV_LINKS.map((link) => (
                 <a
@@ -270,9 +247,8 @@ export function Navbar({ theme, onToggleTheme, quoteTotalUnits, onOpenDrawer }: 
               >
                 Request Quotation <ArrowRight size={15} />
               </a>
-            </motion.nav>
+            </nav>
           )}
-        </AnimatePresence>
       </header>
     </div>
   );

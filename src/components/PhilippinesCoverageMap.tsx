@@ -70,16 +70,16 @@ export function PhilippinesCoverageMap({ deliveryRegionId, onRequestRegionQuote 
   const chipRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const pendingRegion = useRef<string | null>(null);
 
-  // Keep latest view in ref for smooth rAF camera glides & drag
-  const viewRef = useRef<ViewState>(view);
-  viewRef.current = view;
-  const animRafRef = useRef<number | null>(null);
+  const dragFrame = useRef<number | null>(null);
+  const pendingView = useRef<ViewState | null>(null);
   const dragRef = useRef<{
     x: number;
     y: number;
     pointerId: number;
     captured: boolean;
     startView: ViewState;
+    scaleX: number;
+    scaleY: number;
   } | null>(null);
   const didPanRef = useRef(false);
 
@@ -138,46 +138,9 @@ export function PhilippinesCoverageMap({ deliveryRegionId, onRequestRegionQuote 
     };
   }, [loadAttempt]);
 
-  const cancelAnim = useCallback(() => {
-    if (animRafRef.current !== null) {
-      cancelAnimationFrame(animRafRef.current);
-      animRafRef.current = null;
-    }
+  useEffect(() => () => {
+    if (dragFrame.current !== null) cancelAnimationFrame(dragFrame.current);
   }, []);
-
-  const animateViewTo = useCallback(
-    (target: ViewState, duration = 520) => {
-      cancelAnim();
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (reduced || duration <= 0) {
-        setView(target);
-        return;
-      }
-
-      const start = { ...viewRef.current };
-      const startTime = performance.now();
-
-      const step = (now: number) => {
-        const t = Math.min((now - startTime) / duration, 1);
-        const ease = t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
-        setView({
-          x: start.x + (target.x - start.x) * ease,
-          y: start.y + (target.y - start.y) * ease,
-          zoom: start.zoom + (target.zoom - start.zoom) * ease,
-        });
-        if (t < 1) {
-          animRafRef.current = requestAnimationFrame(step);
-        } else {
-          animRafRef.current = null;
-        }
-      };
-
-      animRafRef.current = requestAnimationFrame(step);
-    },
-    [cancelAnim]
-  );
-
-  useEffect(() => cancelAnim, [cancelAnim]);
 
   const scrollChipIntoCenter = useCallback((regionId: string) => {
     const list = hubListRef.current;
@@ -208,9 +171,9 @@ export function PhilippinesCoverageMap({ deliveryRegionId, onRequestRegionQuote 
       const centerX = (left + right) / 2;
       const centerY = (top + bottom) / 2;
       const target = clampView(centerX - MAP_W / zoom / 2, centerY - MAP_H / zoom / 2, zoom);
-      animateViewTo(target, 540);
+      setView(target);
     },
-    [regions, animateViewTo, scrollChipIntoCenter]
+    [regions, scrollChipIntoCenter]
   );
 
   useEffect(() => {
@@ -221,29 +184,27 @@ export function PhilippinesCoverageMap({ deliveryRegionId, onRequestRegionQuote 
     setTooltip(null);
     setSelectedId(null);
     pendingRegion.current = null;
-    animateViewTo({ x: 0, y: 0, zoom: 1 }, 460);
-  }, [animateViewTo]);
+    setView({ x: 0, y: 0, zoom: 1 });
+  }, []);
 
   const zoomBy = useCallback(
     (factor: number) => {
-      const cur = viewRef.current;
-      const nextZoom = Math.max(1, Math.min(5.5, cur.zoom * factor));
-      const target = clampView(
-        cur.x + (MAP_W / cur.zoom - MAP_W / nextZoom) / 2,
-        cur.y + (MAP_H / cur.zoom - MAP_H / nextZoom) / 2,
-        nextZoom
-      );
-      animateViewTo(target, 300);
+      setView((cur) => {
+        const nextZoom = Math.max(1, Math.min(5.5, cur.zoom * factor));
+        return clampView(cur.x + (MAP_W / cur.zoom - MAP_W / nextZoom) / 2,
+          cur.y + (MAP_H / cur.zoom - MAP_H / nextZoom) / 2, nextZoom);
+      });
     },
-    [animateViewTo]
+    []
   );
 
   const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
     if (!e.isPrimary || e.button !== 0) return;
     dragRef.current = null;
     didPanRef.current = false;
-    if (viewRef.current.zoom <= 1.01) return;
-    cancelAnim();
+    if (view.zoom <= 1.01) return;
+    const matrix = e.currentTarget.getScreenCTM();
+    if (!matrix || !matrix.a || !matrix.d) return;
     // IMPORTANT: Do NOT call setPointerCapture here — only capture after a 4px drag
     // so clicking another region while zoomed in ALWAYS hits the clicked <path>!
     dragRef.current = {
@@ -251,7 +212,9 @@ export function PhilippinesCoverageMap({ deliveryRegionId, onRequestRegionQuote 
       y: e.clientY,
       pointerId: e.pointerId,
       captured: false,
-      startView: { ...viewRef.current },
+      startView: view,
+      scaleX: matrix.a,
+      scaleY: matrix.d,
     };
   };
 
@@ -270,20 +233,21 @@ export function PhilippinesCoverageMap({ deliveryRegionId, onRequestRegionQuote 
       }
     }
     didPanRef.current = true;
-    const matrix = svgRef.current.getScreenCTM();
-    if (!matrix) return;
-    const currentZoom = viewRef.current.zoom;
-    setView(
-      clampView(
-        drag.startView.x - dx / matrix.a * currentZoom / drag.startView.zoom,
-        drag.startView.y - dy / matrix.d * currentZoom / drag.startView.zoom,
-        drag.startView.zoom
-      )
-    );
+    pendingView.current = clampView(drag.startView.x - dx / drag.scaleX, drag.startView.y - dy / drag.scaleY, drag.startView.zoom);
+    if (dragFrame.current === null) dragFrame.current = requestAnimationFrame(() => {
+      dragFrame.current = null;
+      if (pendingView.current) setView(pendingView.current);
+      pendingView.current = null;
+    });
   };
 
   const handlePointerUp = (e: React.PointerEvent<SVGSVGElement>) => {
-    if (dragRef.current?.pointerId === e.pointerId) dragRef.current = null;
+    if (dragRef.current?.pointerId !== e.pointerId) return;
+    dragRef.current = null;
+    if (dragFrame.current !== null) cancelAnimationFrame(dragFrame.current);
+    dragFrame.current = null;
+    if (pendingView.current) setView(pendingView.current);
+    pendingView.current = null;
   };
 
   const handleShowTooltip = (e: React.MouseEvent, text: string) => {
@@ -419,7 +383,7 @@ export function PhilippinesCoverageMap({ deliveryRegionId, onRequestRegionQuote 
                         aria-pressed={isSelected}
                         aria-label={`${reg.name} — ${info.eta}`}
                         className={`map-region tier-${info.tier} ${isSelected ? 'is-selected' : ''}`}
-                        onMouseMove={(e) => handleShowTooltip(e, `${reg.name} • ${info.eta}`)}
+                        onMouseEnter={(e) => handleShowTooltip(e, `${reg.name} • ${info.eta}`)}
                         onMouseLeave={() => setTooltip(null)}
                         onClick={() => {
                           if (didPanRef.current) return;
@@ -461,7 +425,7 @@ export function PhilippinesCoverageMap({ deliveryRegionId, onRequestRegionQuote 
                         tabIndex={0}
                         aria-label={hub.name}
                         className="cursor-pointer"
-                        onMouseMove={(e) => handleShowTooltip(e, hub.name)}
+                        onMouseEnter={(e) => handleShowTooltip(e, hub.name)}
                         onMouseLeave={() => setTooltip(null)}
                         onClick={(e) => {
                           e.stopPropagation();

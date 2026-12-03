@@ -22,21 +22,11 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 ::selection {
   background: rgba(14, 165, 233, 0.24);
-}
-
-/* Smooth theme transition helper */
-html.theme-transitioning,
-html.theme-transitioning *,
-html.theme-transitioning *::before,
-html.theme-transitioning *::after {
-  transition-property: background-color, color, border-color, box-shadow, fill, stroke !important;
-  transition-duration: 0.32s !important;
-  transition-timing-function: ease !important;
 }
 
 /* Bespoke Editorial Serif Accent */
@@ -47,43 +37,36 @@ html.theme-transitioning *::after {
   letter-spacing: -0.01em;
 }
 
-/* Animated Gradient Text */
+/* Editorial gradient text */
 .accent-gradient-text {
   background: linear-gradient(120deg, #072A40 0%, #0369A1 48%, #0F766E 100%);
-  background-size: 220% auto;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  animation: gradientFlow 7s ease-in-out infinite alternate;
 }
 
 html[data-theme="dark"] .accent-gradient-text {
   background: linear-gradient(125deg, #F0F8FF 10%, #38BDF8 55%, #2DD4BF 100%);
-  background-size: 220% auto;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
-@keyframes gradientFlow {
-  0% { background-position: 0% 50%; }
-  100% { background-position: 100% 50%; }
+.reading-progress { display: none; }
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reading-progress { display: block; animation: reading-progress linear both; animation-timeline: scroll(root block); }
+    @keyframes reading-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  }
 }
 
-/* Infinite Seamless Marquee */
-@keyframes marqueeScroll {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(-50%, 0, 0); }
+@media (prefers-reduced-motion: no-preference) {
+  .drawer-entrance { animation: drawer-entrance 160ms ease-out; }
+  @keyframes drawer-entrance { from { transform: translateX(100%); } to { transform: translateX(0); } }
 }
 
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marqueeScroll 36s linear infinite;
-}
-
-.marquee-viewport:hover .marquee-track {
-  animation-play-state: paused;
+@media (prefers-reduced-motion: reduce) {
+  :root { scroll-behavior: auto; }
 }
 
 /* Subtle Architectural Grid Pattern */
@@ -188,18 +171,10 @@ html[data-theme="dark"] .map-region-label {
   stroke: rgba(5, 16, 24, 0.94);
 }
 
-@keyframes mapPinPulse {
-  0% { transform: scale(0.7); opacity: 0.9; }
-  100% { transform: scale(2); opacity: 0; }
-}
-
 .hq-pulse-ring {
   fill: rgba(14, 165, 233, 0.28);
   stroke: #0284C7;
   stroke-width: 1.2;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: mapPinPulse 2.2s ease-out infinite;
 }
 
 /* Custom Select Chevron (never repeats) */

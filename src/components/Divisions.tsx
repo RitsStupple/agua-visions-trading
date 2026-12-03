@@ -1,5 +1,4 @@
 import { ArrowRight, Check, Eye, FileSpreadsheet, Pill } from 'lucide-react';
-import { motion } from 'framer-motion';
 import { DIVISIONS } from '../data/content';
 import type { ProductCategory } from '../data/catalog';
 
@@ -36,16 +35,11 @@ export function Divisions({ onSelectDivision }: DivisionsProps) {
         </div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {DIVISIONS.map((div, idx) => {
+          {DIVISIONS.map((div) => {
             const Icon = ICONS[div.filter];
             return (
-              <motion.article
+              <article
                 key={div.index}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.55, delay: idx * 0.08 }}
-                whileHover={{ y: -6 }}
                 className={`group rounded-3xl bg-white dark:bg-[#0B1D28] border flex flex-col overflow-hidden transition-shadow duration-300 ${
                   div.featured
                     ? 'border-sky-500/35 dark:border-sky-400/35 shadow-[0_18px_40px_-12px_rgba(2,132,199,0.16)] dark:shadow-[0_20px_48px_-12px_rgba(0,0,0,0.55)]'
@@ -99,7 +93,7 @@ export function Divisions({ onSelectDivision }: DivisionsProps) {
                     <ArrowRight size={15} />
                   </button>
                 </div>
-              </motion.article>
+              </article>
             );
           })}
         </div>

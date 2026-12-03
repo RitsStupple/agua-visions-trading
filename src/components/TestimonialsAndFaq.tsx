@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { AnimatePresence, motion } from 'framer-motion';
 import { FAQS, TESTIMONIALS } from '../data/content';
 
 const AVATAR_TONE = {
@@ -27,14 +26,9 @@ export function TestimonialsAndFaq() {
           </div>
 
           <div className="grid md:grid-cols-3 gap-6">
-            {TESTIMONIALS.map((t, i) => (
-              <motion.blockquote
+            {TESTIMONIALS.map((t) => (
+              <blockquote
                 key={t.name}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.5, delay: i * 0.08 }}
-                whileHover={{ y: -5 }}
                 className="p-7 rounded-3xl bg-white dark:bg-[#0B1D28] border border-slate-900/10 dark:border-sky-300/12 shadow-sm hover:shadow-[0_18px_40px_-12px_rgba(2,132,199,0.16)] flex flex-col transition-shadow"
               >
                 <div className="text-amber-500 text-sm tracking-[3px] mb-4" aria-label="5 out of 5 stars">
@@ -52,7 +46,7 @@ export function TestimonialsAndFaq() {
                     <div className="text-xs text-slate-400">{t.role}</div>
                   </div>
                 </footer>
-              </motion.blockquote>
+              </blockquote>
             ))}
           </div>
         </div>
@@ -110,21 +104,15 @@ export function TestimonialsAndFaq() {
                       <ChevronDown size={16} />
                     </span>
                   </button>
-                  <AnimatePresence initial={false}>
                     {isOpen && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: 'auto', opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.28 }}
+                      <div
                         className="overflow-hidden"
                       >
                         <div className="px-6 pb-5 text-sm leading-relaxed text-slate-600 dark:text-slate-300/85">
                           {item.a}
                         </div>
-                      </motion.div>
+                      </div>
                     )}
-                  </AnimatePresence>
                 </div>
               );
             })}
