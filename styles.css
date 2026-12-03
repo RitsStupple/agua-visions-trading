@@ -3956,6 +3956,195 @@ html[data-theme="dark"] .map-tooltip {
 }
 
 /* ==========================================================================
+   LIGHT MODE REFINEMENT: DEPTH, CONTRAST, GLASS & MAP CLARITY
+   ========================================================================== */
+html:not([data-theme="dark"]) {
+  --bg-page: #F3F8FC;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #E6F1F8;
+  --border-light: rgba(7, 37, 54, 0.10);
+  --border-strong: rgba(7, 37, 54, 0.17);
+  --shadow-sm: 0 2px 10px rgba(7, 37, 54, 0.05), 0 1px 2px rgba(7, 37, 54, 0.03);
+  --shadow-md: 0 16px 36px -10px rgba(7, 45, 72, 0.11), 0 4px 12px rgba(7, 37, 54, 0.04);
+  --shadow-lg: 0 26px 58px -14px rgba(7, 45, 72, 0.16), 0 8px 22px rgba(7, 37, 54, 0.06);
+}
+
+html:not([data-theme="dark"]) .site-header {
+  background: rgba(243, 248, 252, 0.84);
+}
+
+html:not([data-theme="dark"]) .site-header.is-scrolled {
+  background: rgba(255, 255, 255, 0.94);
+  border-bottom-color: rgba(7, 37, 54, 0.09);
+  box-shadow: 0 10px 30px -12px rgba(7, 45, 72, 0.10);
+}
+
+html:not([data-theme="dark"]) .theme-toggle-btn {
+  background: #FFFFFF;
+  border-color: rgba(7, 37, 54, 0.15);
+  color: #163B50;
+  box-shadow: 0 2px 8px rgba(7, 37, 54, 0.05);
+}
+
+html:not([data-theme="dark"]) .theme-toggle-btn:hover {
+  background: #F0F9FF;
+  border-color: var(--aqua-500);
+  color: var(--aqua-600);
+}
+
+html:not([data-theme="dark"]) .hero-section {
+  background: linear-gradient(180deg, #EAF5FD 0%, #F3F8FC 58%, #F3F8FC 100%);
+}
+
+html:not([data-theme="dark"]) .hero-grid-pattern {
+  background-image:
+    linear-gradient(to right, rgba(2, 132, 199, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(2, 132, 199, 0.05) 1px, transparent 1px);
+}
+
+html:not([data-theme="dark"]) .accent-gradient-text {
+  background: linear-gradient(125deg, #07324A 0%, #0284C7 52%, #0D9488 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+html:not([data-theme="dark"]) .eyebrow-pill {
+  background: rgba(255, 255, 255, 0.95);
+  border-color: rgba(2, 132, 199, 0.24);
+  box-shadow: 0 4px 16px -4px rgba(2, 132, 199, 0.14);
+}
+
+html:not([data-theme="dark"]) .floating-card {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(2, 132, 199, 0.16);
+  box-shadow: 0 18px 38px -10px rgba(7, 45, 72, 0.16), 0 0 0 1px rgba(255, 255, 255, 0.9) inset;
+}
+
+html:not([data-theme="dark"]) .hero-image-card {
+  border-color: rgba(2, 132, 199, 0.14);
+  box-shadow: 0 28px 60px -14px rgba(7, 45, 72, 0.16), 0 8px 20px rgba(7, 37, 54, 0.05);
+}
+
+html:not([data-theme="dark"]) .spotlight-card::before {
+  background: radial-gradient(
+    460px circle at var(--mouse-x, 50%) var(--mouse-y, 0%),
+    rgba(2, 132, 199, 0.11),
+    transparent 46%
+  );
+}
+
+html:not([data-theme="dark"]) .division-card,
+html:not([data-theme="dark"]) .product-card,
+html:not([data-theme="dark"]) .testimonial-card,
+html:not([data-theme="dark"]) .coverage-map-card,
+html:not([data-theme="dark"]) .coverage-detail-card,
+html:not([data-theme="dark"]) .coverage-hubs-card {
+  border-color: rgba(7, 37, 54, 0.10);
+  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+html:not([data-theme="dark"]) .division-card:hover,
+html:not([data-theme="dark"]) .product-card:hover,
+html:not([data-theme="dark"]) .testimonial-card:hover {
+  border-color: rgba(2, 132, 199, 0.34);
+  box-shadow: 0 20px 44px -12px rgba(2, 132, 199, 0.16), 0 6px 16px rgba(7, 37, 54, 0.06);
+}
+
+html:not([data-theme="dark"]) .filter-tabs {
+  background: #E5F0F8;
+  border-color: rgba(7, 37, 54, 0.09);
+}
+
+html:not([data-theme="dark"]) .filter-glider {
+  background: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(7, 45, 72, 0.10);
+}
+
+html:not([data-theme="dark"]) .catalog-search-input {
+  background: #FFFFFF;
+  border-color: rgba(7, 37, 54, 0.16);
+  box-shadow: 0 2px 8px rgba(7, 37, 54, 0.04);
+}
+
+html:not([data-theme="dark"]) .coverage-section {
+  background: linear-gradient(180deg, #EFF6FC 0%, #F5F9FC 100%);
+}
+
+html:not([data-theme="dark"]) .map-canvas-wrap {
+  background: radial-gradient(circle at 50% 42%, #F0F9FF 0%, #D9EEFB 100%);
+}
+
+html:not([data-theme="dark"]) .map-grid-line {
+  stroke: rgba(2, 132, 199, 0.09);
+}
+
+html:not([data-theme="dark"]) .map-region.tier-hq {
+  fill: #0EA5E9;
+}
+
+html:not([data-theme="dark"]) .map-region.tier-express {
+  fill: #2DD4BF;
+}
+
+html:not([data-theme="dark"]) .map-region.tier-nationwide {
+  fill: #9BC5E2;
+}
+
+html:not([data-theme="dark"]) .map-region.is-selected {
+  fill: #0369A1;
+  stroke: #FFFFFF;
+  filter: drop-shadow(0 3px 8px rgba(3, 105, 161, 0.4));
+}
+
+html:not([data-theme="dark"]) .map-region-label {
+  fill: #062436;
+  stroke: rgba(255, 255, 255, 0.94);
+}
+
+html:not([data-theme="dark"]) .faq-item {
+  background: #F4F9FD;
+  border-color: rgba(7, 37, 54, 0.09);
+}
+
+html:not([data-theme="dark"]) .faq-item.is-open {
+  background: #FFFFFF;
+  border-color: rgba(2, 132, 199, 0.34);
+  box-shadow: 0 12px 28px -10px rgba(2, 132, 199, 0.14);
+}
+
+html:not([data-theme="dark"]) .quote-form {
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 24px 54px rgba(3, 16, 24, 0.28);
+}
+
+html:not([data-theme="dark"]) .form-field label {
+  color: #0E2D3D;
+}
+
+html:not([data-theme="dark"]) .form-field input,
+html:not([data-theme="dark"]) .form-field select,
+html:not([data-theme="dark"]) .form-field textarea {
+  background-color: #F4F9FC;
+  border-color: #C7DCE9;
+}
+
+html:not([data-theme="dark"]) .form-field input:hover,
+html:not([data-theme="dark"]) .form-field select:hover,
+html:not([data-theme="dark"]) .form-field textarea:hover {
+  border-color: #8FC3E0;
+}
+
+html:not([data-theme="dark"]) .form-field input:focus,
+html:not([data-theme="dark"]) .form-field select:focus,
+html:not([data-theme="dark"]) .form-field textarea:focus {
+  background-color: #FFFFFF;
+  border-color: var(--aqua-500);
+  box-shadow: 0 0 0 3.5px rgba(14, 165, 233, 0.18);
+}
+
+/* ==========================================================================
    OFFICIAL PRINTABLE A4 RFQ / CANVASS SLIP (@media print)
    ========================================================================== */
 .print-rfq-sheet {
