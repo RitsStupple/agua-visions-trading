@@ -3340,6 +3340,90 @@ html[data-theme="dark"] .site-footer {
 }
 
 /* ==========================================================================
+   FINAL POLISH: SELECTION, ACCESSIBILITY, SCROLL-SPY & MICRO-DETAILS
+   ========================================================================== */
+::selection {
+  background: rgba(14, 165, 233, 0.24);
+  color: var(--ink-950);
+}
+
+:focus-visible {
+  outline: 2px solid var(--aqua-500);
+  outline-offset: 2px;
+}
+
+.nav-link.is-active {
+  color: var(--ink-950);
+}
+
+.nav-link.is-active::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+.contact-mini-card {
+  transition: transform 0.3s var(--ease-out-expo), border-color 0.25s ease, background 0.25s ease;
+}
+
+.contact-mini-card:hover {
+  transform: translateX(4px);
+  border-color: rgba(56, 189, 248, 0.38);
+  background: rgba(56, 189, 248, 0.08);
+}
+
+.drawer-close {
+  transition: transform 0.32s var(--ease-out-expo), background 0.22s ease, color 0.22s ease;
+}
+
+.drawer-close:hover {
+  transform: rotate(90deg);
+  background: var(--aqua-100);
+  color: var(--aqua-600);
+}
+
+.search-clear-btn {
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.search-clear-btn:hover {
+  background: var(--aqua-100);
+  color: var(--aqua-600);
+  transform: scale(1.08);
+}
+
+html[data-theme="dark"] {
+  scrollbar-color: rgba(56, 189, 248, 0.32) #06121A;
+}
+
+html[data-theme="dark"] .brand-iris-ring {
+  stroke: #38BDF8;
+}
+
+html[data-theme="dark"] .brand-iris-dot,
+html[data-theme="dark"] .fb-btn-icon {
+  fill: #38BDF8;
+}
+
+html[data-theme="dark"] .drawer-backdrop {
+  background: rgba(2, 8, 13, 0.72);
+}
+
+html[data-theme="dark"] .drawer-item {
+  background: #081823;
+  border-color: var(--border-light);
+}
+
+html[data-theme="dark"] .drawer-close {
+  background: var(--bg-subtle);
+  color: var(--ink-800);
+}
+
+html[data-theme="dark"] .drawer-close:hover {
+  background: var(--aqua-100);
+  color: var(--aqua-400);
+}
+
+/* ==========================================================================
    OFFICIAL PRINTABLE A4 RFQ / CANVASS SLIP (@media print)
    ========================================================================== */
 .print-rfq-sheet {

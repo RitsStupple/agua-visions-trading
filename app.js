@@ -141,6 +141,47 @@
   };
 
   /* --------------------------------------------------------------------------
+     0C. SCROLL-SPY ACTIVE NAVIGATION LINK HIGHLIGHTING
+     -------------------------------------------------------------------------- */
+  const initScrollSpy = () => {
+    const navLinks = Array.from(document.querySelectorAll('.main-nav .nav-link[href^="#"]'));
+    if (!navLinks.length || !('IntersectionObserver' in window)) return;
+
+    const sectionPairs = navLinks
+      .map((link) => {
+        const id = link.getAttribute('href').slice(1);
+        const section = document.getElementById(id);
+        return section ? { id, link, section } : null;
+      })
+      .filter(Boolean);
+
+    if (!sectionPairs.length) return;
+
+    const setActive = (activeId) => {
+      sectionPairs.forEach(({ id, link }) => {
+        link.classList.toggle('is-active', id === activeId);
+      });
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible.length) {
+          setActive(visible[0].target.id);
+        }
+      },
+      {
+        rootMargin: '-22% 0px -58% 0px',
+        threshold: [0.1, 0.25, 0.5],
+      }
+    );
+
+    sectionPairs.forEach(({ section }) => observer.observe(section));
+  };
+
+  /* --------------------------------------------------------------------------
      1. PAGE ENTRANCE CHOREOGRAPHY
      -------------------------------------------------------------------------- */
   const initPageEntrance = (onReady) => {
@@ -1037,6 +1078,7 @@
       initScrollReveals();
     });
     initScrollChrome();
+    initScrollSpy();
     initMobileMenu();
     initPointerEffects();
     initEnhancedAnimations();
