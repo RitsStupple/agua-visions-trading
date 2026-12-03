@@ -12,12 +12,13 @@ export function Hero({ onJumpToCategory }: HeroProps) {
     <>
       <section
         id="hero"
-        className="relative overflow-hidden pt-10 pb-16 lg:pt-16 lg:pb-24 bg-gradient-to-b from-[#EAF5FD] via-[#F3F8FC] to-[#F3F8FC] dark:from-[#051018] dark:via-[#06121A] dark:to-[#06121A]"
+        className="relative overflow-hidden pt-10 pb-16 lg:pt-16 lg:pb-24 bg-[linear-gradient(175deg,#E6F3FC_0%,#F6FAFD_52%,#FFFFFF_100%)] dark:from-[#051018] dark:via-[#06121A] dark:to-[#06121A] dark:bg-gradient-to-b"
       >
         {/* Ambient Background Orbs & Architectural Grid */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-          <div className="absolute -top-28 -right-20 w-[500px] h-[500px] rounded-full bg-sky-400/25 dark:bg-sky-400/15 blur-[95px]" />
+          <div className="absolute -top-28 -right-20 w-[520px] h-[520px] rounded-full bg-sky-400/22 dark:bg-sky-400/15 blur-[95px]" />
           <div className="absolute -bottom-32 -left-24 w-[440px] h-[440px] rounded-full bg-teal-400/20 dark:bg-teal-400/15 blur-[90px]" />
+          <div className="absolute top-1/3 left-1/3 w-[320px] h-[320px] rounded-full bg-amber-300/12 dark:bg-transparent blur-[90px]" />
           <div className="hero-grid-bg absolute inset-0" />
         </div>
 
@@ -28,9 +29,9 @@ export function Hero({ onJumpToCategory }: HeroProps) {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55 }}
-              className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/95 dark:bg-[#0B1D28]/90 border border-sky-600/20 dark:border-sky-400/30 shadow-xs text-xs font-semibold text-sky-700 dark:text-sky-300 mb-6"
+              className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white dark:bg-[#0B1D28]/90 border border-sky-700/20 dark:border-sky-400/30 shadow-xs text-xs font-bold text-sky-800 dark:text-sky-300 mb-6"
             >
-              <span className="h-2 w-2 rounded-full bg-sky-500" />
+              <span className="h-2 w-2 rounded-full bg-teal-500" />
               <span>Trusted Healthcare, Ophthalmic &amp; Office Supplier in the Philippines</span>
             </motion.div>
 

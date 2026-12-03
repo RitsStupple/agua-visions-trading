@@ -344,7 +344,7 @@ export function QuoteSection({
               <ArrowRight size={17} />
             </button>
 
-            <p className="mt-3 text-center text-[0.75rem] text-slate-400">
+            <p className="mt-3 text-center text-[0.76rem] font-medium text-slate-600 dark:text-slate-400">
               Prescription pharmaceutical &amp; ophthalmic orders require valid FDA LTO / clinic credentials upon fulfillment.
             </p>
 

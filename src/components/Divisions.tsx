@@ -21,7 +21,7 @@ const TONE_BADGE = {
 
 export function Divisions({ onSelectDivision }: DivisionsProps) {
   return (
-    <section id="divisions" className="py-20 lg:py-28 bg-[#F3F8FC] dark:bg-[#06121A]">
+    <section id="divisions" className="py-20 lg:py-28 bg-[#F4F8FB] dark:bg-[#06121A]">
       <div className="mx-auto max-w-[1240px] px-4 sm:px-6">
         <div className="max-w-2xl mb-14">
           <div className="font-mono text-xs font-semibold tracking-[0.14em] uppercase text-sky-600 dark:text-sky-400 mb-3">

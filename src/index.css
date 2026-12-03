@@ -49,7 +49,7 @@ html.theme-transitioning *::after {
 
 /* Animated Gradient Text */
 .accent-gradient-text {
-  background: linear-gradient(125deg, #06283D 0%, #0284C7 52%, #0D9488 100%);
+  background: linear-gradient(120deg, #072A40 0%, #0369A1 48%, #0F766E 100%);
   background-size: 220% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -125,21 +125,21 @@ html[data-theme="dark"] .hero-grid-bg {
   stroke-width: 2.4px;
 }
 
-.map-region.tier-hq { fill: #0EA5E9; }
-.map-region.tier-express { fill: #2DD4BF; }
-.map-region.tier-nationwide { fill: #9BC5E2; }
+.map-region.tier-hq { fill: #0284C7; }
+.map-region.tier-express { fill: #0D9488; }
+.map-region.tier-nationwide { fill: #8FBAD6; }
 
 .map-region:hover {
-  filter: brightness(1.07);
-  stroke: #0369A1;
+  filter: brightness(1.08);
+  stroke: #072A40;
   stroke-width: 1.8px;
 }
 
 .map-region.is-selected {
-  fill: #0369A1;
+  fill: #075985;
   stroke: #FFFFFF;
-  stroke-width: 2.2px;
-  filter: drop-shadow(0 3px 8px rgba(3, 105, 161, 0.42));
+  stroke-width: 2.3px;
+  filter: drop-shadow(0 4px 10px rgba(7, 89, 133, 0.42));
 }
 
 .ph-svg.has-selection .map-region:not(.is-selected) {
@@ -212,6 +212,33 @@ html[data-theme="dark"] .map-region-label {
 
 html[data-theme="dark"] .custom-select {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2393B4C7' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+/* Light Mode High-Readability Polish (preserves Dark Mode untouched) */
+html:not([data-theme="dark"]) {
+  color: #071E2E;
+}
+
+html:not([data-theme="dark"]) .text-slate-400 {
+  color: #486581;
+}
+
+html:not([data-theme="dark"]) .text-slate-500 {
+  color: #3E5871;
+}
+
+html:not([data-theme="dark"]) .text-slate-600 {
+  color: #334E68;
+}
+
+html:not([data-theme="dark"]) .text-slate-950 {
+  color: #071E2E;
+}
+
+html:not([data-theme="dark"]) .site-light-card {
+  background-color: #FFFFFF;
+  border-color: rgba(7, 30, 46, 0.11);
+  box-shadow: 0 2px 10px rgba(7, 30, 46, 0.05), 0 1px 2px rgba(7, 30, 46, 0.03);
 }
 
 /* Official Printable A4 RFQ Canvass Sheet */

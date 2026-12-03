@@ -336,7 +336,7 @@ export function PhilippinesCoverageMap({ onRequestRegionQuote }: PhilippinesCove
             {/* Map SVG Canvas */}
             <div
               ref={wrapRef}
-              className="relative w-full aspect-[440/480] max-h-[560px] overflow-hidden select-none bg-[radial-gradient(circle_at_50%_42%,#F0F9FF_0%,#D9EEFB_100%)] dark:bg-[linear-gradient(180deg,#061520_0%,#091E2D_100%)]"
+              className="relative w-full aspect-[440/480] max-h-[560px] overflow-hidden select-none bg-[radial-gradient(circle_at_50%_42%,#EAF6FD_0%,#D2E8F6_100%)] dark:bg-[linear-gradient(180deg,#061520_0%,#091E2D_100%)]"
             >
               <svg
                 ref={svgRef}
@@ -457,17 +457,17 @@ export function PhilippinesCoverageMap({ onRequestRegionQuote }: PhilippinesCove
 
             {/* Map Legend & Attribution Footer */}
             <div className="flex items-center justify-between flex-wrap gap-3 px-5 py-3.5 border-t border-slate-900/8 dark:border-sky-300/12 bg-white dark:bg-[#0B1D28]">
-              <div className="flex items-center flex-wrap gap-4 text-xs font-semibold text-slate-600 dark:text-slate-300">
+              <div className="flex items-center flex-wrap gap-4 text-xs font-bold text-[#243B53] dark:text-slate-300">
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-xs bg-sky-500" />
+                  <span className="w-2.5 h-2.5 rounded-xs bg-sky-600" />
                   HQ &amp; Direct Fleet
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-xs bg-teal-500" />
+                  <span className="w-2.5 h-2.5 rounded-xs bg-teal-600" />
                   Express Luzon (1–2 Days)
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-xs bg-slate-500" />
+                  <span className="w-2.5 h-2.5 rounded-xs bg-[#6E9BB8]" />
                   Nationwide Dispatch
                 </span>
               </div>

@@ -228,20 +228,20 @@ export function Catalog({ activeFilter, onFilterChange, quoteSkus, onAddToQuote 
         </div>
 
         {/* Compliance & Procurement Readiness Trust Strip */}
-        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 mb-7 rounded-2xl bg-white dark:bg-[#0B1D28] border border-slate-900/10 dark:border-sky-300/12 shadow-2xs text-xs font-semibold text-slate-700 dark:text-sky-100">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 mb-7 rounded-2xl bg-[#F0F7FC] dark:bg-[#0B1D28] border border-sky-900/12 dark:border-sky-300/12 shadow-2xs text-xs font-bold text-[#102A43] dark:text-sky-100">
           <span className="inline-flex items-center gap-2">
-            <ShieldCheck size={15} className="text-sky-600 dark:text-sky-400" />
+            <ShieldCheck size={15} className="text-teal-700 dark:text-teal-400" />
             FDA LTO &amp; CPR Verified
           </span>
           <span className="inline-flex items-center gap-2">
-            <FileText size={15} className="text-sky-600 dark:text-sky-400" />
+            <FileText size={15} className="text-sky-700 dark:text-sky-400" />
             PhilGEPS &amp; Batch COA Ready
           </span>
           <span className="inline-flex items-center gap-2">
-            <Package size={15} className="text-sky-600 dark:text-sky-400" />
+            <Package size={15} className="text-teal-700 dark:text-teal-400" />
             Cold-Chain &amp; Dry-Zone Packed
           </span>
-          <span className="inline-flex items-center gap-2 text-sky-700 dark:text-sky-300">
+          <span className="inline-flex items-center gap-2 text-sky-800 dark:text-sky-300">
             <Clock size={15} />
             Click any product for Quick Specs &amp; Bulk Qty
           </span>
