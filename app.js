@@ -1306,17 +1306,59 @@
     let regions = [];
     let selectedRegionId = '01';
     let view = { x: 0, y: 0, zoom: 1 };
+    let viewAnimRaf = null;
     let dragState = null;
     let didPan = false;
+    let regionsGroupEl = null;
     const regionPaths = new Map();
 
     const applyViewBox = () => {
       const w = MAP_W / view.zoom;
       const h = MAP_H / view.zoom;
       svg.setAttribute('viewBox', `${view.x.toFixed(2)} ${view.y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)}`);
+      svg.style.setProperty('--map-zoom', view.zoom.toFixed(3));
       svg.classList.toggle('is-zoomed', view.zoom > 1.01);
       if (zoomInBtn) zoomInBtn.disabled = view.zoom >= 5.5;
       if (zoomOutBtn) zoomOutBtn.disabled = view.zoom <= 1.01;
+    };
+
+    const cancelViewAnimation = () => {
+      if (viewAnimRaf) {
+        window.cancelAnimationFrame(viewAnimRaf);
+        viewAnimRaf = null;
+      }
+    };
+
+    const animateViewTo = (target, duration = 520) => {
+      cancelViewAnimation();
+      if (prefersReducedMotion || duration <= 0) {
+        view = { ...target };
+        applyViewBox();
+        return;
+      }
+
+      const start = { ...view };
+      const startTime = performance.now();
+
+      const step = (now) => {
+        const t = Math.min((now - startTime) / duration, 1);
+        // Smooth Expo-Out glide
+        const ease = t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
+        view = {
+          x: start.x + (target.x - start.x) * ease,
+          y: start.y + (target.y - start.y) * ease,
+          zoom: start.zoom + (target.zoom - start.zoom) * ease,
+        };
+        applyViewBox();
+
+        if (t < 1) {
+          viewAnimRaf = window.requestAnimationFrame(step);
+        } else {
+          viewAnimRaf = null;
+        }
+      };
+
+      viewAnimRaf = window.requestAnimationFrame(step);
     };
 
     const updateDetailPanel = (regionId) => {
@@ -1335,7 +1377,12 @@
       if (mapTitleEl) mapTitleEl.textContent = regionId ? info.title.split(' — ')[0] : 'Philippines Coverage (18 Regions)';
 
       regionPaths.forEach((pathEl, id) => {
-        pathEl.classList.toggle('is-selected', id === regionId);
+        const isSelected = id === regionId;
+        pathEl.classList.toggle('is-selected', isSelected);
+        if (isSelected && regionsGroupEl) {
+          // Bring selected region above neighbors so its highlight border is never clipped
+          regionsGroupEl.appendChild(pathEl);
+        }
       });
 
       hubChips.forEach((chip) => {
@@ -1344,31 +1391,34 @@
     };
 
     const focusRegion = (regionId, shouldZoom = true) => {
+      hideTooltip();
       updateDetailPanel(regionId);
+      svg.classList.add('has-selection');
       if (!shouldZoom) return;
       const reg = regions.find((r) => r.id === regionId);
       if (!reg || !reg.bounds) return;
 
       const [left, top, right, bottom] = reg.bounds;
-      const zoom = Math.max(1.35, Math.min(4.6, MAP_W / (right - left + 65), MAP_H / (bottom - top + 65)));
-      view = clampView((left + right - MAP_W / zoom) / 2, (top + bottom - MAP_H / zoom) / 2, zoom);
-      applyViewBox();
+      const zoom = Math.max(1.45, Math.min(4.2, MAP_W / (right - left + 75), MAP_H / (bottom - top + 75)));
+      const target = clampView((left + right - MAP_W / zoom) / 2, (top + bottom - MAP_H / zoom) / 2, zoom);
+      animateViewTo(target, 560);
     };
 
     const resetToFullMap = () => {
-      view = { x: 0, y: 0, zoom: 1 };
-      applyViewBox();
+      hideTooltip();
+      svg.classList.remove('has-selection');
+      animateViewTo({ x: 0, y: 0, zoom: 1 }, 480);
       if (mapTitleEl) mapTitleEl.textContent = 'Philippines Coverage (18 Regions)';
     };
 
     const zoomBy = (factor) => {
       const nextZoom = Math.max(1, Math.min(5.5, view.zoom * factor));
-      view = clampView(
+      const target = clampView(
         view.x + (MAP_W / view.zoom - MAP_W / nextZoom) / 2,
         view.y + (MAP_H / view.zoom - MAP_H / nextZoom) / 2,
         nextZoom
       );
-      applyViewBox();
+      animateViewTo(target, 320);
     };
 
     const showTooltip = (e, text) => {
@@ -1376,8 +1426,9 @@
       const wrapRect = svg.parentElement.getBoundingClientRect();
       tooltipEl.textContent = text;
       tooltipEl.hidden = false;
-      const left = Math.min(Math.max(e.clientX - wrapRect.left, 72), wrapRect.width - 72);
-      const top = Math.max(e.clientY - wrapRect.top - 14, 24);
+      const halfW = (tooltipEl.offsetWidth || 160) / 2 + 12;
+      const left = Math.min(Math.max(e.clientX - wrapRect.left, halfW), Math.max(halfW, wrapRect.width - halfW));
+      const top = Math.max(e.clientY - wrapRect.top - 14, 34);
       tooltipEl.style.left = `${left}px`;
       tooltipEl.style.top = `${top}px`;
     };
@@ -1398,6 +1449,7 @@
       svg.appendChild(createSvgEl('rect', { x: 0, y: 0, width: MAP_W, height: MAP_H, fill: 'url(#oceanGrid)', class: 'map-ocean-bg' }));
 
       const regionsGroup = createSvgEl('g', { class: 'map-regions-layer' });
+      regionsGroupEl = regionsGroup;
       regions.forEach((reg) => {
         const info = REGION_INFO[reg.id] || { tier: 'nationwide', eta: '2–5 Days' };
         const pathEl = createSvgEl('path', {
@@ -1485,6 +1537,7 @@
 
     svg.addEventListener('pointerdown', (e) => {
       didPan = false;
+      cancelViewAnimation();
       if (view.zoom <= 1.01 || e.button !== 0) return;
       dragState = { x: e.clientX, y: e.clientY, startView: { ...view } };
       svg.setPointerCapture(e.pointerId);
