@@ -336,7 +336,7 @@ export function PhilippinesCoverageMap({ onRequestRegionQuote }: PhilippinesCove
             {/* Map SVG Canvas */}
             <div
               ref={wrapRef}
-              className="relative w-full aspect-[440/480] max-h-[560px] overflow-hidden select-none bg-[radial-gradient(circle_at_50%_42%,#EAF6FD_0%,#D2E8F6_100%)] dark:bg-[linear-gradient(180deg,#061520_0%,#091E2D_100%)]"
+              className="relative w-full aspect-[440/480] max-h-[560px] overflow-hidden select-none bg-[radial-gradient(circle_at_50%_42%,#CEE2F0_0%,#B7D2E5_100%)] dark:bg-[linear-gradient(180deg,#061520_0%,#091E2D_100%)]"
             >
               <svg
                 ref={svgRef}

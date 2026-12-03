@@ -125,21 +125,21 @@ html[data-theme="dark"] .hero-grid-bg {
   stroke-width: 2.4px;
 }
 
-.map-region.tier-hq { fill: #0284C7; }
-.map-region.tier-express { fill: #0D9488; }
-.map-region.tier-nationwide { fill: #8FBAD6; }
+.map-region.tier-hq { fill: #0369A1; }
+.map-region.tier-express { fill: #0F766E; }
+.map-region.tier-nationwide { fill: #6F95B0; }
 
 .map-region:hover {
-  filter: brightness(1.08);
+  filter: brightness(1.1);
   stroke: #072A40;
   stroke-width: 1.8px;
 }
 
 .map-region.is-selected {
-  fill: #075985;
-  stroke: #FFFFFF;
+  fill: #083344;
+  stroke: #F2F6F9;
   stroke-width: 2.3px;
-  filter: drop-shadow(0 4px 10px rgba(7, 89, 133, 0.42));
+  filter: drop-shadow(0 4px 10px rgba(8, 51, 68, 0.4));
 }
 
 .ph-svg.has-selection .map-region:not(.is-selected) {
@@ -214,31 +214,68 @@ html[data-theme="dark"] .custom-select {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2393B4C7' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 
-/* Light Mode High-Readability Polish (preserves Dark Mode untouched) */
-html:not([data-theme="dark"]) {
-  color: #071E2E;
+/* Soft Low-Glare Light Mode Palette (preserves Dark Mode untouched) */
+html:not([data-theme="dark"]),
+html:not([data-theme="dark"]) body {
+  background-color: #E3EAEF;
+  color: #0B2233;
+}
+
+/* Soften bright white surfaces to calm warm mist-porcelain */
+html:not([data-theme="dark"]) .bg-white,
+html:not([data-theme="dark"]) .bg-white\/95,
+html:not([data-theme="dark"]) .bg-white\/92,
+html:not([data-theme="dark"]) .bg-white\/90,
+html:not([data-theme="dark"]) .bg-white\/85 {
+  background-color: #F1F5F8;
+}
+
+html:not([data-theme="dark"]) .bg-\[\#F3F8FC\],
+html:not([data-theme="dark"]) .bg-\[\#F4F8FB\],
+html:not([data-theme="dark"]) .bg-\[\#F4F9FC\],
+html:not([data-theme="dark"]) .bg-\[\#F4F9FD\] {
+  background-color: #E2EAEF;
+}
+
+html:not([data-theme="dark"]) .bg-\[\#F0F7FC\] {
+  background-color: #D8E4EC;
+}
+
+html:not([data-theme="dark"]) header {
+  background-color: rgba(226, 234, 239, 0.88);
+}
+
+html:not([data-theme="dark"]) #catalog {
+  background: linear-gradient(180deg, #DBE5EC 0%, #E3EAEF 100%);
+}
+
+html:not([data-theme="dark"]) #coverage {
+  background: linear-gradient(180deg, #D9E4EC 0%, #E3EAEF 100%);
+}
+
+html:not([data-theme="dark"]) #faq {
+  background-color: #DCE5EC;
 }
 
 html:not([data-theme="dark"]) .text-slate-400 {
-  color: #486581;
+  color: #48647A;
 }
 
 html:not([data-theme="dark"]) .text-slate-500 {
-  color: #3E5871;
+  color: #3A5469;
 }
 
 html:not([data-theme="dark"]) .text-slate-600 {
-  color: #334E68;
+  color: #2B465B;
 }
 
 html:not([data-theme="dark"]) .text-slate-950 {
-  color: #071E2E;
+  color: #0B2233;
 }
 
-html:not([data-theme="dark"]) .site-light-card {
-  background-color: #FFFFFF;
-  border-color: rgba(7, 30, 46, 0.11);
-  box-shadow: 0 2px 10px rgba(7, 30, 46, 0.05), 0 1px 2px rgba(7, 30, 46, 0.03);
+html:not([data-theme="dark"]) .map-region-label {
+  fill: #082032;
+  stroke: rgba(235, 242, 247, 0.92);
 }
 
 /* Official Printable A4 RFQ Canvass Sheet */

@@ -12,7 +12,7 @@ export function Hero({ onJumpToCategory }: HeroProps) {
     <>
       <section
         id="hero"
-        className="relative overflow-hidden pt-10 pb-16 lg:pt-16 lg:pb-24 bg-[linear-gradient(175deg,#E6F3FC_0%,#F6FAFD_52%,#FFFFFF_100%)] dark:from-[#051018] dark:via-[#06121A] dark:to-[#06121A] dark:bg-gradient-to-b"
+        className="relative overflow-hidden pt-10 pb-16 lg:pt-16 lg:pb-24 bg-[linear-gradient(175deg,#D0E0EC_0%,#DCE8F0_55%,#E3EAEF_100%)] dark:from-[#051018] dark:via-[#06121A] dark:to-[#06121A] dark:bg-gradient-to-b"
       >
         {/* Ambient Background Orbs & Architectural Grid */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
