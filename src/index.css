@@ -1,0 +1,229 @@
+@import "tailwindcss";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+:root {
+  color-scheme: light;
+  scroll-behavior: smooth;
+  scroll-padding-top: 96px;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  scrollbar-color: rgba(56, 189, 248, 0.32) #051018;
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: rgba(14, 165, 233, 0.24);
+}
+
+/* Smooth theme transition helper */
+html.theme-transitioning,
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+  transition-property: background-color, color, border-color, box-shadow, fill, stroke !important;
+  transition-duration: 0.32s !important;
+  transition-timing-function: ease !important;
+}
+
+/* Bespoke Editorial Serif Accent */
+.editorial-italic {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* Animated Gradient Text */
+.accent-gradient-text {
+  background: linear-gradient(125deg, #06283D 0%, #0284C7 52%, #0D9488 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: gradientFlow 7s ease-in-out infinite alternate;
+}
+
+html[data-theme="dark"] .accent-gradient-text {
+  background: linear-gradient(125deg, #F0F8FF 10%, #38BDF8 55%, #2DD4BF 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+@keyframes gradientFlow {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 100% 50%; }
+}
+
+/* Infinite Seamless Marquee */
+@keyframes marqueeScroll {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 36s linear infinite;
+}
+
+.marquee-viewport:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Subtle Architectural Grid Pattern */
+.hero-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(2, 132, 199, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(2, 132, 199, 0.055) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 38%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 38%, #000 35%, transparent 100%);
+}
+
+html[data-theme="dark"] .hero-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.06) 1px, transparent 1px);
+}
+
+/* Interactive Philippines Coverage Map SVG Styling */
+.map-region {
+  stroke: rgba(255, 255, 255, 0.9);
+  stroke-width: 1px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+  transition: fill 0.25s ease, stroke 0.25s ease, opacity 0.3s ease, filter 0.25s ease;
+}
+
+.map-region.tier-hq { fill: #0EA5E9; }
+.map-region.tier-express { fill: #2DD4BF; }
+.map-region.tier-nationwide { fill: #9BC5E2; }
+
+.map-region:hover {
+  filter: brightness(1.07);
+  stroke: #0369A1;
+  stroke-width: 1.8px;
+}
+
+.map-region.is-selected {
+  fill: #0369A1;
+  stroke: #FFFFFF;
+  stroke-width: 2.2px;
+  filter: drop-shadow(0 3px 8px rgba(3, 105, 161, 0.42));
+}
+
+.ph-svg.has-selection .map-region:not(.is-selected) {
+  opacity: 0.58;
+}
+
+.ph-svg.has-selection .map-region:not(.is-selected):hover {
+  opacity: 0.9;
+}
+
+html[data-theme="dark"] .map-region {
+  stroke: rgba(5, 16, 24, 0.88);
+}
+
+html[data-theme="dark"] .map-region.tier-hq { fill: #0284C7; }
+html[data-theme="dark"] .map-region.tier-express { fill: #0F766E; }
+html[data-theme="dark"] .map-region.tier-nationwide { fill: #1E3A4C; }
+
+html[data-theme="dark"] .map-region:hover {
+  filter: brightness(1.25);
+  stroke: #7DD3FC;
+}
+
+html[data-theme="dark"] .map-region.is-selected {
+  fill: #38BDF8;
+  stroke: #F0F8FF;
+  filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.55));
+}
+
+.map-region-label {
+  font-family: var(--font-mono);
+  font-size: calc(8.5px / max(1, var(--map-zoom, 1) * 0.58));
+  font-weight: 700;
+  fill: #062436;
+  paint-order: stroke;
+  stroke: rgba(255, 255, 255, 0.94);
+  stroke-width: calc(2.4px / max(1, var(--map-zoom, 1) * 0.58));
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+html[data-theme="dark"] .map-region-label {
+  fill: #E0F2FE;
+  stroke: rgba(5, 16, 24, 0.94);
+}
+
+@keyframes mapPinPulse {
+  0% { transform: scale(0.7); opacity: 0.9; }
+  100% { transform: scale(2); opacity: 0; }
+}
+
+.hq-pulse-ring {
+  fill: rgba(14, 165, 233, 0.28);
+  stroke: #0284C7;
+  stroke-width: 1.2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mapPinPulse 2.2s ease-out infinite;
+}
+
+/* Custom Select Chevron (never repeats) */
+.custom-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%233E5D6D' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 13px center;
+  background-size: 16px;
+}
+
+html[data-theme="dark"] .custom-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2393B4C7' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+/* Official Printable A4 RFQ Canvass Sheet */
+.print-rfq-sheet {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-rfq-sheet {
+    display: block !important;
+    color: #0F172A;
+    font-size: 10pt;
+  }
+}
