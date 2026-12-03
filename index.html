@@ -119,6 +119,7 @@
         <a href="#divisions" class="nav-link">Divisions</a>
         <a href="#catalog" class="nav-link">Product Catalog</a>
         <a href="#standards" class="nav-link">Procurement &amp; Quality</a>
+        <a href="#coverage" class="nav-link">Coverage</a>
         <a href="#testimonials" class="nav-link">Clients</a>
         <a href="#faq" class="nav-link">FAQ</a>
         <a href="#quote-section" class="btn btn-primary btn-full mobile-nav-cta">Request Quotation</a>
@@ -822,6 +823,153 @@
       </div>
     </section>
 
+    <!-- WHERE WE ARE AVAILABLE: INTERACTIVE PHILIPPINES COVERAGE MAP -->
+    <section class="coverage-section section-pad" id="coverage">
+      <div class="container">
+        <div class="section-header reveal-up">
+          <div class="section-kicker">NATIONWIDE AVAILABILITY • PHILIPPINE COVERAGE MAP</div>
+          <h2 class="section-title">
+            Where we are <em>available.</em>
+          </h2>
+          <p class="section-subtitle">
+            Headquartered in Aringay, La Union (Region I), Agua Visions Trading delivers medicines, sterile eye drops, and institutional office supplies across Luzon, Visayas, and Mindanao. Click any region or hub pin to inspect delivery coverage.
+          </p>
+        </div>
+
+        <div class="coverage-layout reveal-up" style="--delay: 0.08s">
+          <!-- Interactive Philippines Map Card -->
+          <div class="coverage-map-card">
+            <div class="map-toolbar">
+              <div class="map-toolbar-title">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+                  <circle cx="12" cy="10" r="3"/>
+                </svg>
+                <span id="coverageMapTitle">Philippines Coverage (18 Regions)</span>
+              </div>
+              <div class="map-controls" role="group" aria-label="Map zoom controls">
+                <button type="button" class="map-ctrl-btn" id="mapZoomIn" aria-label="Zoom in" title="Zoom in">+</button>
+                <button type="button" class="map-ctrl-btn" id="mapZoomOut" aria-label="Zoom out" title="Zoom out">−</button>
+                <button type="button" class="map-ctrl-btn map-ctrl-reset" id="mapResetView" aria-label="Reset map view" title="Reset view">Full Map</button>
+              </div>
+            </div>
+
+            <div class="map-canvas-wrap">
+              <svg
+                id="phCoverageSvg"
+                class="ph-coverage-svg"
+                viewBox="0 0 440 530"
+                role="img"
+                aria-label="Interactive map of the Philippines showing Agua Visions Trading service regions and delivery hubs"
+              ></svg>
+              <div class="map-tooltip" id="mapHoverTooltip" hidden></div>
+            </div>
+
+            <div class="map-footer-bar">
+              <div class="map-legend" aria-label="Delivery coverage tiers">
+                <span class="legend-item"><span class="legend-swatch tier-hq"></span>HQ &amp; Direct Fleet</span>
+                <span class="legend-item"><span class="legend-swatch tier-express"></span>Express Luzon (1–2 Days)</span>
+                <span class="legend-item"><span class="legend-swatch tier-nationwide"></span>Nationwide Dispatch</span>
+              </div>
+              <a href="assets/regional-map-license.txt" target="_blank" rel="noopener noreferrer" class="map-credit-link">
+                NAMRIA / PSA Boundaries
+              </a>
+            </div>
+          </div>
+
+          <!-- Right Column: Selected Region Details & Quick Zone Selector -->
+          <div class="coverage-sidebar">
+            <div class="coverage-detail-card spotlight-card" id="coverageDetailCard">
+              <div class="coverage-detail-top">
+                <span class="coverage-tier-badge tier-hq" id="coverageTierBadge">HQ &amp; Direct Fleet</span>
+                <span class="mono-code" id="coverageRegionCode">REGION I • HQ</span>
+              </div>
+
+              <h3 class="coverage-detail-title" id="coverageDetailTitle">Region I (Ilocos Region) — Principal HQ</h3>
+              <p class="coverage-detail-desc" id="coverageDetailDesc">
+                Direct same-day and next-day institutional dispatch from our principal warehouse at 2DD Bldg., San Benito Sur, Aringay, La Union serving hospitals, eye clinics, pharmacies, and LGUs.
+              </p>
+
+              <div class="coverage-meta-grid">
+                <div class="coverage-meta-box">
+                  <span class="coverage-meta-label">Estimated Dispatch</span>
+                  <strong class="coverage-meta-val" id="coverageLeadTime">Same-Day – 24 Hours</strong>
+                </div>
+                <div class="coverage-meta-box">
+                  <span class="coverage-meta-label">Key Areas Served</span>
+                  <strong class="coverage-meta-val" id="coverageAreas">La Union, Pangasinan, Ilocos Sur &amp; Norte</strong>
+                </div>
+              </div>
+
+              <div class="coverage-supply-tags">
+                <span class="supply-tag">Ophthalmic Eye Drops</span>
+                <span class="supply-tag">Medicines &amp; Vaccines</span>
+                <span class="supply-tag">Office Supplies</span>
+                <span class="supply-tag">PhilGEPS / LGU Bids</span>
+              </div>
+
+              <button type="button" class="btn btn-primary btn-full" id="coverageRequestQuoteBtn">
+                <span>Request Quote for This Area</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14M13 5l7 7-7 7"/>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Quick Region / Hub Selector -->
+            <div class="coverage-hubs-card">
+              <div class="coverage-hubs-header">
+                <span class="mono-tag">QUICK JUMP • SERVICE HUBS</span>
+                <button type="button" class="hubs-reset-link" id="coverageShowAllBtn">Show All PH</button>
+              </div>
+              <div class="coverage-hub-list" id="coverageHubList">
+                <button type="button" class="hub-chip is-active" data-region-id="01">
+                  <span class="hub-dot tier-hq"></span>
+                  <span class="hub-name">La Union HQ &amp; Region I</span>
+                  <span class="hub-eta">Same-Day</span>
+                </button>
+                <button type="button" class="hub-chip" data-region-id="14">
+                  <span class="hub-dot tier-hq"></span>
+                  <span class="hub-name">Baguio &amp; CAR</span>
+                  <span class="hub-eta">Next-Day</span>
+                </button>
+                <button type="button" class="hub-chip" data-region-id="03">
+                  <span class="hub-dot tier-express"></span>
+                  <span class="hub-name">Central Luzon (Region III)</span>
+                  <span class="hub-eta">1–2 Days</span>
+                </button>
+                <button type="button" class="hub-chip" data-region-id="13">
+                  <span class="hub-dot tier-express"></span>
+                  <span class="hub-name">Metro Manila (NCR)</span>
+                  <span class="hub-eta">1–2 Days</span>
+                </button>
+                <button type="button" class="hub-chip" data-region-id="04">
+                  <span class="hub-dot tier-express"></span>
+                  <span class="hub-name">CALABARZON (Region IV-A)</span>
+                  <span class="hub-eta">1–2 Days</span>
+                </button>
+                <button type="button" class="hub-chip" data-region-id="02">
+                  <span class="hub-dot tier-express"></span>
+                  <span class="hub-name">Cagayan Valley (Region II)</span>
+                  <span class="hub-eta">1–2 Days</span>
+                </button>
+                <button type="button" class="hub-chip" data-region-id="07">
+                  <span class="hub-dot tier-nationwide"></span>
+                  <span class="hub-name">Cebu &amp; Visayas Regions</span>
+                  <span class="hub-eta">2–4 Days</span>
+                </button>
+                <button type="button" class="hub-chip" data-region-id="11">
+                  <span class="hub-dot tier-nationwide"></span>
+                  <span class="hub-name">Davao &amp; Mindanao Regions</span>
+                  <span class="hub-eta">3–5 Days</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- CLIENT TESTIMONIALS SECTION -->
     <section class="testimonials-section section-pad" id="testimonials">
       <div class="container">
@@ -1086,6 +1234,7 @@
           <ul>
             <li><a href="#divisions">Our 3 Pillars</a></li>
             <li><a href="#standards">Quality &amp; Procurement</a></li>
+            <li><a href="#coverage">Philippines Coverage Map</a></li>
             <li><a href="#testimonials">Partner Sectors</a></li>
             <li><a href="#faq">Compliance FAQ</a></li>
           </ul>

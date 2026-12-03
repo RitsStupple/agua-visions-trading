@@ -1070,6 +1070,486 @@
   };
 
   /* --------------------------------------------------------------------------
+     10. INTERACTIVE PHILIPPINES COVERAGE MAP (NAMRIA / PSA 18 REGIONS)
+     -------------------------------------------------------------------------- */
+  const initCoverageMap = () => {
+    const svg = document.getElementById('phCoverageSvg');
+    if (!svg) return;
+
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const MAP_W = 440;
+    const MAP_H = 530;
+    const SCALE = 1669.1783535495304;
+    const ORIGIN_X = -3327.9588106056526;
+    const ORIGIN_Y = 647.782625967687;
+    const RAD = Math.PI / 180;
+
+    const NATIONAL_LABELS = {
+      '01': [132, 153], '02': [259, 122], '03': [133, 185], '04': [157, 245],
+      '05': [308, 226], '06': [198, 305], '07': [332, 341], '08': [351, 278],
+      '09': [211, 413], '10': [358, 369], '11': [373, 440], '12': [276, 493],
+      '13': [145, 215], '14': [148, 114], '16': [367, 399], '17': [95, 358],
+      '18': [208, 366], '19': [236, 448],
+    };
+
+    const REGION_INFO = {
+      '01': {
+        tier: 'hq',
+        tierLabel: 'HQ & Direct Fleet',
+        code: 'REGION I • HQ',
+        title: 'Region I (Ilocos Region) — Principal HQ',
+        eta: 'Same-Day – 24 Hours',
+        areas: 'La Union (HQ), Pangasinan, Ilocos Sur & Ilocos Norte',
+        desc: 'Direct same-day and next-day institutional dispatch from our principal warehouse at 2DD Bldg., San Benito Sur, Aringay, La Union serving hospitals, eye clinics, pharmacies, and LGUs.',
+      },
+      '14': {
+        tier: 'hq',
+        tierLabel: 'HQ & Direct Fleet',
+        code: 'CAR • DIRECT',
+        title: 'Cordillera Administrative Region (CAR)',
+        eta: 'Same-Day – Next-Day',
+        areas: 'Baguio City, Benguet, Abra, Ifugao, Kalinga & Mt. Province',
+        desc: 'Rapid highland delivery from nearby La Union HQ to Baguio medical centers, ophthalmology clinics, pharmacies, and provincial health offices.',
+      },
+      '02': {
+        tier: 'express',
+        tierLabel: 'Express Luzon (1–2 Days)',
+        code: 'REGION II • EXPRESS',
+        title: 'Region II (Cagayan Valley)',
+        eta: '1–2 Business Days',
+        areas: 'Tuguegarao, Cagayan, Isabela, Nueva Vizcaya & Quirino',
+        desc: 'Scheduled Northern Luzon wholesale routes serving regional hospitals, municipal health units, private eye clinics, and institutional offices.',
+      },
+      '03': {
+        tier: 'express',
+        tierLabel: 'Express Luzon (1–2 Days)',
+        code: 'REGION III • EXPRESS',
+        title: 'Region III (Central Luzon)',
+        eta: '1–2 Business Days',
+        areas: 'Tarlac, Pampanga, Bulacan, Nueva Ecija, Bataan & Zambales',
+        desc: 'Direct TPLEX/NLEX corridor dispatch for bulk pharmaceutical orders, sterile eye drops, PhilGEPS contracts, and corporate office supplies.',
+      },
+      '13': {
+        tier: 'express',
+        tierLabel: 'Express Luzon (1–2 Days)',
+        code: 'NCR • EXPRESS',
+        title: 'National Capital Region (Metro Manila)',
+        eta: '1–2 Business Days',
+        areas: 'Manila, Quezon City, Makati, Pasig, Taguig & Metro Clinics',
+        desc: 'Fast institutional fulfillment for Metro Manila eye centers, hospital pharmacies, corporate clinics, and national government agencies.',
+      },
+      '04': {
+        tier: 'express',
+        tierLabel: 'Express Luzon (1–2 Days)',
+        code: 'REGION IV-A • EXPRESS',
+        title: 'Region IV-A (CALABARZON)',
+        eta: '1–2 Business Days',
+        areas: 'Cavite, Laguna, Batangas, Rizal & Quezon',
+        desc: 'Reliable Southern Tagalog delivery for private hospitals, diagnostic centers, retail pharmacies, and industrial estate offices.',
+      },
+      '05': {
+        tier: 'nationwide',
+        tierLabel: 'Nationwide Dispatch',
+        code: 'REGION V • NATIONWIDE',
+        title: 'Region V (Bicol Region)',
+        eta: '2–3 Business Days',
+        areas: 'Legazpi, Naga, Albay, Camarines Sur & Sorsogon',
+        desc: 'Temperature-monitored and batch-tracked institutional shipments via accredited Luzon cargo partners for hospitals, clinics, and LGUs.',
+      },
+      '17': {
+        tier: 'nationwide',
+        tierLabel: 'Nationwide Dispatch',
+        code: 'MIMAROPA • NATIONWIDE',
+        title: 'MIMAROPA Region',
+        eta: '2–4 Business Days',
+        areas: 'Mindoro, Marinduque, Romblon & Palawan (Puerto Princesa)',
+        desc: 'Insured air and RoRo institutional fulfillment for island hospitals, municipal health offices, and eye care practices.',
+      },
+      '06': {
+        tier: 'nationwide',
+        tierLabel: 'Nationwide Dispatch',
+        code: 'REGION VI • VISAYAS',
+        title: 'Region VI (Western Visayas)',
+        eta: '2–4 Business Days',
+        areas: 'Iloilo City, Capiz, Aklan, Antique & Guimaras',
+        desc: 'Nationwide air/sea cold-chain and dry-goods dispatch supporting Visayas medical centers, pharmacies, and procurement bids.',
+      },
+      '07': {
+        tier: 'nationwide',
+        tierLabel: 'Nationwide Dispatch',
+        code: 'REGION VII • VISAYAS',
+        title: 'Region VII (Central Visayas)',
+        eta: '2–4 Business Days',
+        areas: 'Cebu City, Mandaue, Lapu-Lapu, Bohol & Siquijor',
+        desc: 'Dedicated Visayas institutional shipping for ophthalmic eye clinics, tertiary hospitals, and multi-branch commercial offices.',
+      },
+      '08': {
+        tier: 'nationwide',
+        tierLabel: 'Nationwide Dispatch',
+        code: 'REGION VIII • VISAYAS',
+        title: 'Region VIII (Eastern Visayas)',
+        eta: '3–4 Business Days',
+        areas: 'Tacloban, Ormoc, Leyte, Samar & Biliran',
+        desc: 'Complete FDA-compliant documentation and lot-tracked shipments for DOH hospitals, LGUs, and private healthcare providers.',
+      },
+      '18': {
+        tier: 'nationwide',
+        tierLabel: 'Nationwide Dispatch',
+        code: 'NIR • VISAYAS',
+        title: 'Negros Island Region (NIR)',
+        eta: '2–4 Business Days',
+        areas: 'Bacolod, Dumaguete, Negros Occidental & Negros Oriental',
+        desc: 'Consolidated pharmaceutical, ophthalmic, and office supply shipments tailored for Negros hospitals and institutional accounts.',
+      },
+      '09': {
+        tier: 'nationwide',
+        tierLabel: 'Nationwide Dispatch',
+        code: 'REGION IX • MINDANAO',
+        title: 'Region IX (Zamboanga Peninsula)',
+        eta: '3–5 Business Days',
+        areas: 'Zamboanga City, Pagadian, Dipolog & Sibugay',
+        desc: 'Accredited nationwide logistics with full CPR and batch COA documentation for public and private healthcare buyers.',
+      },
+      '10': {
+        tier: 'nationwide',
+        tierLabel: 'Nationwide Dispatch',
+        code: 'REGION X • MINDANAO',
+        title: 'Region X (Northern Mindanao)',
+        eta: '3–5 Business Days',
+        areas: 'Cagayan de Oro, Iligan, Bukidnon & Misamis',
+        desc: 'Wholesale institutional delivery serving Northern Mindanao hospitals, eye centers, pharmacies, and LGU procurement offices.',
+      },
+      '11': {
+        tier: 'nationwide',
+        tierLabel: 'Nationwide Dispatch',
+        code: 'REGION XI • MINDANAO',
+        title: 'Region XI (Davao Region)',
+        eta: '3–5 Business Days',
+        areas: 'Davao City, Tagum, Digos & Panabo',
+        desc: 'Priority air-cargo and institutional freight fulfillment for Davao medical centers, ophthalmic clinics, and corporate offices.',
+      },
+      '12': {
+        tier: 'nationwide',
+        tierLabel: 'Nationwide Dispatch',
+        code: 'REGION XII • MINDANAO',
+        title: 'Region XII (SOCCSKSARGEN)',
+        eta: '3–5 Business Days',
+        areas: 'General Santos, Koronadal, Kidapawan & South Cotabato',
+        desc: 'Dependable nationwide fulfillment for wholesale medicines, sterile eye drops, and institutional office supplies.',
+      },
+      '16': {
+        tier: 'nationwide',
+        tierLabel: 'Nationwide Dispatch',
+        code: 'REGION XIII • MINDANAO',
+        title: 'Region XIII (Caraga)',
+        eta: '3–5 Business Days',
+        areas: 'Butuan, Surigao, Agusan & Dinagat Islands',
+        desc: 'Batch-verified institutional supply with complete PhilGEPS eligibility and COA audit-ready paperwork.',
+      },
+      '19': {
+        tier: 'nationwide',
+        tierLabel: 'Nationwide Dispatch',
+        code: 'BARMM • MINDANAO',
+        title: 'Bangsamoro Autonomous Region (BARMM)',
+        eta: '4–5 Business Days',
+        areas: 'Cotabato City, Marawi, Maguindanao & Lanao del Sur',
+        desc: 'Nationwide institutional dispatch for health units, hospitals, clinics, and government administrative offices.',
+      },
+    };
+
+    const SERVICE_HUBS = [
+      { id: 'hq', regionId: '01', name: 'Aringay, La Union (HQ)', lat: 16.3976, lng: 120.3547, isHq: true },
+      { id: 'baguio', regionId: '14', name: 'Baguio City', lat: 16.4023, lng: 120.5960 },
+      { id: 'vigan', regionId: '01', name: 'Vigan / Ilocos', lat: 17.5747, lng: 120.3869 },
+      { id: 'dagupan', regionId: '01', name: 'Dagupan, Pangasinan', lat: 16.0433, lng: 120.3333 },
+      { id: 'tuguegarao', regionId: '02', name: 'Tuguegarao', lat: 17.6131, lng: 121.7269 },
+      { id: 'angeles', regionId: '03', name: 'Angeles / Pampanga', lat: 15.1451, lng: 120.5451 },
+      { id: 'manila', regionId: '13', name: 'Metro Manila', lat: 14.6061, lng: 120.9803 },
+      { id: 'cebu', regionId: '07', name: 'Cebu City', lat: 10.3219, lng: 123.8981 },
+      { id: 'iloilo', regionId: '06', name: 'Iloilo City', lat: 10.7050, lng: 122.5450 },
+      { id: 'davao', regionId: '11', name: 'Davao City', lat: 7.1907, lng: 125.4553 },
+    ];
+
+    const project = (lat, lng) => ({
+      x: ORIGIN_X + SCALE * lng * RAD,
+      y: ORIGIN_Y - SCALE * Math.log(Math.tan(Math.PI / 4 + (lat * RAD) / 2)),
+    });
+
+    const clampView = (x, y, zoom) => ({
+      zoom,
+      x: Math.max(0, Math.min(MAP_W - MAP_W / zoom, x)),
+      y: Math.max(0, Math.min(MAP_H - MAP_H / zoom, y)),
+    });
+
+    const createSvgEl = (tag, attrs = {}) => {
+      const el = document.createElementNS(SVG_NS, tag);
+      Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, String(v)));
+      return el;
+    };
+
+    const mapTitleEl = document.getElementById('coverageMapTitle');
+    const tooltipEl = document.getElementById('mapHoverTooltip');
+    const zoomInBtn = document.getElementById('mapZoomIn');
+    const zoomOutBtn = document.getElementById('mapZoomOut');
+    const resetBtn = document.getElementById('mapResetView');
+    const showAllBtn = document.getElementById('coverageShowAllBtn');
+    const requestQuoteBtn = document.getElementById('coverageRequestQuoteBtn');
+
+    const tierBadgeEl = document.getElementById('coverageTierBadge');
+    const regionCodeEl = document.getElementById('coverageRegionCode');
+    const detailTitleEl = document.getElementById('coverageDetailTitle');
+    const detailDescEl = document.getElementById('coverageDetailDesc');
+    const leadTimeEl = document.getElementById('coverageLeadTime');
+    const areasEl = document.getElementById('coverageAreas');
+    const hubChips = Array.from(document.querySelectorAll('.hub-chip[data-region-id]'));
+
+    let regions = [];
+    let selectedRegionId = '01';
+    let view = { x: 0, y: 0, zoom: 1 };
+    let dragState = null;
+    let didPan = false;
+    const regionPaths = new Map();
+
+    const applyViewBox = () => {
+      const w = MAP_W / view.zoom;
+      const h = MAP_H / view.zoom;
+      svg.setAttribute('viewBox', `${view.x.toFixed(2)} ${view.y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)}`);
+      svg.classList.toggle('is-zoomed', view.zoom > 1.01);
+      if (zoomInBtn) zoomInBtn.disabled = view.zoom >= 5.5;
+      if (zoomOutBtn) zoomOutBtn.disabled = view.zoom <= 1.01;
+    };
+
+    const updateDetailPanel = (regionId) => {
+      const info = REGION_INFO[regionId] || REGION_INFO['01'];
+      selectedRegionId = regionId;
+
+      if (tierBadgeEl) {
+        tierBadgeEl.textContent = info.tierLabel;
+        tierBadgeEl.className = `coverage-tier-badge tier-${info.tier}`;
+      }
+      if (regionCodeEl) regionCodeEl.textContent = info.code;
+      if (detailTitleEl) detailTitleEl.textContent = info.title;
+      if (detailDescEl) detailDescEl.textContent = info.desc;
+      if (leadTimeEl) leadTimeEl.textContent = info.eta;
+      if (areasEl) areasEl.textContent = info.areas;
+      if (mapTitleEl) mapTitleEl.textContent = regionId ? info.title.split(' — ')[0] : 'Philippines Coverage (18 Regions)';
+
+      regionPaths.forEach((pathEl, id) => {
+        pathEl.classList.toggle('is-selected', id === regionId);
+      });
+
+      hubChips.forEach((chip) => {
+        chip.classList.toggle('is-active', chip.getAttribute('data-region-id') === regionId);
+      });
+    };
+
+    const focusRegion = (regionId, shouldZoom = true) => {
+      updateDetailPanel(regionId);
+      if (!shouldZoom) return;
+      const reg = regions.find((r) => r.id === regionId);
+      if (!reg || !reg.bounds) return;
+
+      const [left, top, right, bottom] = reg.bounds;
+      const zoom = Math.max(1.35, Math.min(4.6, MAP_W / (right - left + 65), MAP_H / (bottom - top + 65)));
+      view = clampView((left + right - MAP_W / zoom) / 2, (top + bottom - MAP_H / zoom) / 2, zoom);
+      applyViewBox();
+    };
+
+    const resetToFullMap = () => {
+      view = { x: 0, y: 0, zoom: 1 };
+      applyViewBox();
+      if (mapTitleEl) mapTitleEl.textContent = 'Philippines Coverage (18 Regions)';
+    };
+
+    const zoomBy = (factor) => {
+      const nextZoom = Math.max(1, Math.min(5.5, view.zoom * factor));
+      view = clampView(
+        view.x + (MAP_W / view.zoom - MAP_W / nextZoom) / 2,
+        view.y + (MAP_H / view.zoom - MAP_H / nextZoom) / 2,
+        nextZoom
+      );
+      applyViewBox();
+    };
+
+    const showTooltip = (e, text) => {
+      if (!tooltipEl) return;
+      const wrapRect = svg.parentElement.getBoundingClientRect();
+      tooltipEl.textContent = text;
+      tooltipEl.hidden = false;
+      const left = Math.min(Math.max(e.clientX - wrapRect.left, 72), wrapRect.width - 72);
+      const top = Math.max(e.clientY - wrapRect.top - 14, 24);
+      tooltipEl.style.left = `${left}px`;
+      tooltipEl.style.top = `${top}px`;
+    };
+
+    const hideTooltip = () => {
+      if (tooltipEl) tooltipEl.hidden = true;
+    };
+
+    const renderMap = () => {
+      svg.replaceChildren();
+
+      const defs = createSvgEl('defs');
+      const pattern = createSvgEl('pattern', { id: 'oceanGrid', width: 28, height: 28, patternUnits: 'userSpaceOnUse' });
+      pattern.appendChild(createSvgEl('path', { d: 'M 28 0 L 0 0 0 28', fill: 'none', class: 'map-grid-line' }));
+      defs.appendChild(pattern);
+      svg.appendChild(defs);
+
+      svg.appendChild(createSvgEl('rect', { x: 0, y: 0, width: MAP_W, height: MAP_H, fill: 'url(#oceanGrid)', class: 'map-ocean-bg' }));
+
+      const regionsGroup = createSvgEl('g', { class: 'map-regions-layer' });
+      regions.forEach((reg) => {
+        const info = REGION_INFO[reg.id] || { tier: 'nationwide', eta: '2–5 Days' };
+        const pathEl = createSvgEl('path', {
+          d: reg.path,
+          class: `map-region tier-${info.tier}${reg.id === selectedRegionId ? ' is-selected' : ''}`,
+          'data-region-id': reg.id,
+          tabindex: '0',
+          role: 'button',
+          'aria-label': `${reg.name} — ${info.eta}`,
+        });
+
+        pathEl.addEventListener('pointermove', (e) => showTooltip(e, `${reg.name} • ${info.eta}`));
+        pathEl.addEventListener('pointerleave', hideTooltip);
+        pathEl.addEventListener('click', () => {
+          if (didPan) return;
+          focusRegion(reg.id, true);
+        });
+        pathEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            focusRegion(reg.id, true);
+          }
+        });
+
+        regionPaths.set(reg.id, pathEl);
+        regionsGroup.appendChild(pathEl);
+      });
+      svg.appendChild(regionsGroup);
+
+      const labelsGroup = createSvgEl('g', { class: 'map-labels-layer', 'pointer-events': 'none' });
+      regions.forEach((reg) => {
+        const pos = NATIONAL_LABELS[reg.id] || reg.label;
+        if (!pos) return;
+        const textEl = createSvgEl('text', {
+          x: pos[0],
+          y: pos[1],
+          class: 'map-region-label',
+          'text-anchor': 'middle',
+        });
+        textEl.textContent = reg.short || reg.id;
+        labelsGroup.appendChild(textEl);
+      });
+      svg.appendChild(labelsGroup);
+
+      const pinsGroup = createSvgEl('g', { class: 'map-pins-layer' });
+      SERVICE_HUBS.forEach((hub) => {
+        const pt = project(hub.lat, hub.lng);
+        const g = createSvgEl('g', {
+          class: `map-hub-pin${hub.isHq ? ' is-hq' : ''}`,
+          transform: `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`,
+          role: 'button',
+          tabindex: '0',
+          'aria-label': hub.name,
+        });
+
+        if (hub.isHq) {
+          g.appendChild(createSvgEl('circle', { r: 10, class: 'hq-pulse-ring' }));
+          g.appendChild(createSvgEl('circle', { r: 5.2, class: 'hq-pin-core' }));
+        } else {
+          g.appendChild(createSvgEl('circle', { r: 3.4, class: 'hub-pin-dot' }));
+        }
+
+        g.addEventListener('pointermove', (e) => showTooltip(e, hub.name));
+        g.addEventListener('pointerleave', hideTooltip);
+        g.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (didPan) return;
+          focusRegion(hub.regionId, true);
+        });
+        g.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            focusRegion(hub.regionId, true);
+          }
+        });
+
+        pinsGroup.appendChild(g);
+      });
+      svg.appendChild(pinsGroup);
+
+      applyViewBox();
+      updateDetailPanel('01');
+      if (mapTitleEl) mapTitleEl.textContent = 'Philippines Coverage (18 Regions)';
+    };
+
+    svg.addEventListener('pointerdown', (e) => {
+      didPan = false;
+      if (view.zoom <= 1.01 || e.button !== 0) return;
+      dragState = { x: e.clientX, y: e.clientY, startView: { ...view } };
+      svg.setPointerCapture(e.pointerId);
+    });
+
+    svg.addEventListener('pointermove', (e) => {
+      if (!dragState) return;
+      const dx = e.clientX - dragState.x;
+      const dy = e.clientY - dragState.y;
+      if (!didPan && Math.hypot(dx, dy) < 4) return;
+      didPan = true;
+      const rect = svg.getBoundingClientRect();
+      view = clampView(
+        dragState.startView.x - (dx * MAP_W) / rect.width / dragState.startView.zoom,
+        dragState.startView.y - (dy * MAP_H) / rect.height / dragState.startView.zoom,
+        dragState.startView.zoom
+      );
+      applyViewBox();
+    });
+
+    const endDrag = () => {
+      dragState = null;
+    };
+    svg.addEventListener('pointerup', endDrag);
+    svg.addEventListener('pointercancel', endDrag);
+
+    if (zoomInBtn) zoomInBtn.addEventListener('click', () => zoomBy(1.4));
+    if (zoomOutBtn) zoomOutBtn.addEventListener('click', () => zoomBy(1 / 1.4));
+    if (resetBtn) resetBtn.addEventListener('click', resetToFullMap);
+    if (showAllBtn) showAllBtn.addEventListener('click', resetToFullMap);
+
+    hubChips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const regId = chip.getAttribute('data-region-id');
+        if (regId) focusRegion(regId, true);
+      });
+    });
+
+    if (requestQuoteBtn) {
+      requestQuoteBtn.addEventListener('click', () => {
+        const info = REGION_INFO[selectedRegionId] || REGION_INFO['01'];
+        const quoteNotes = document.getElementById('quoteNotes');
+        const quoteSection = document.getElementById('quote-section');
+        if (quoteNotes && !quoteNotes.value.includes(info.title)) {
+          const prefix = `Delivery Area: ${info.title}\n`;
+          quoteNotes.value = quoteNotes.value ? `${prefix}${quoteNotes.value}` : `${prefix}Items needed: `;
+        }
+        if (quoteSection) {
+          quoteSection.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+        }
+      });
+    }
+
+    fetch('assets/ph-regions.json')
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error('Failed to load map'))))
+      .then((data) => {
+        regions = data;
+        renderMap();
+      })
+      .catch(() => {
+        if (mapTitleEl) mapTitleEl.textContent = 'Nationwide Coverage (18 PH Regions)';
+      });
+  };
+
+  /* --------------------------------------------------------------------------
      BOOT ALL MODULES
      -------------------------------------------------------------------------- */
   document.addEventListener('DOMContentLoaded', () => {
@@ -1085,6 +1565,7 @@
     initMetricCounters();
     initCatalogFilter();
     initFaqAccordion();
+    initCoverageMap();
     initQuoteSystem();
   });
 })();
