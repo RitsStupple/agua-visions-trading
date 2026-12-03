@@ -3837,6 +3837,10 @@ html[data-theme="dark"] .drawer-close:hover {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
+  max-height: 224px;
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: thin;
 }
 
 .hub-chip {

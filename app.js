@@ -1452,11 +1452,17 @@
       y: ORIGIN_Y - SCALE * Math.log(Math.tan(Math.PI / 4 + (lat * RAD) / 2)),
     });
 
-    const clampView = (x, y, zoom) => ({
-      zoom,
-      x: Math.max(0, Math.min(MAP_W - MAP_W / zoom, x)),
-      y: Math.max(0, Math.min(MAP_H - MAP_H / zoom, y)),
-    });
+    const clampView = (x, y, zoom) => {
+      if (zoom <= 1.01) return { x: 0, y: 0, zoom: 1 };
+      // Allow slight overscan so coastal/edge regions can sit dead-center when focused
+      const padX = (MAP_W / zoom) * 0.35;
+      const padY = (MAP_H / zoom) * 0.35;
+      return {
+        zoom,
+        x: Math.max(-padX, Math.min(MAP_W - MAP_W / zoom + padX, x)),
+        y: Math.max(-padY, Math.min(MAP_H - MAP_H / zoom + padY, y)),
+      };
+    };
 
     const createSvgEl = (tag, attrs = {}) => {
       const el = document.createElementNS(SVG_NS, tag);
@@ -1562,8 +1568,18 @@
         }
       });
 
+      const hubListEl = document.getElementById('coverageHubList');
       hubChips.forEach((chip) => {
-        chip.classList.toggle('is-active', chip.getAttribute('data-region-id') === regionId);
+        const isActive = chip.getAttribute('data-region-id') === regionId;
+        chip.classList.toggle('is-active', isActive);
+        if (isActive && hubListEl) {
+          // Smoothly scroll the matching Quick Jump chip into center of the hub list
+          const targetTop = chip.offsetTop - hubListEl.offsetTop - (hubListEl.clientHeight - chip.clientHeight) / 2;
+          hubListEl.scrollTo({
+            top: Math.max(0, targetTop),
+            behavior: prefersReducedMotion ? 'auto' : 'smooth',
+          });
+        }
       });
     };
 
@@ -1576,8 +1592,10 @@
       if (!reg || !reg.bounds) return;
 
       const [left, top, right, bottom] = reg.bounds;
-      const zoom = Math.max(1.45, Math.min(4.2, MAP_W / (right - left + 75), MAP_H / (bottom - top + 75)));
-      const target = clampView((left + right - MAP_W / zoom) / 2, (top + bottom - MAP_H / zoom) / 2, zoom);
+      const zoom = Math.max(1.65, Math.min(4.2, MAP_W / (right - left + 75), MAP_H / (bottom - top + 75)));
+      const centerX = (left + right) / 2;
+      const centerY = (top + bottom) / 2;
+      const target = clampView(centerX - MAP_W / zoom / 2, centerY - MAP_H / zoom / 2, zoom);
       animateViewTo(target, 560);
     };
 
@@ -1623,7 +1641,7 @@
       defs.appendChild(pattern);
       svg.appendChild(defs);
 
-      svg.appendChild(createSvgEl('rect', { x: 0, y: 0, width: MAP_W, height: MAP_H, fill: 'url(#oceanGrid)', class: 'map-ocean-bg' }));
+      svg.appendChild(createSvgEl('rect', { x: -220, y: -265, width: MAP_W + 440, height: MAP_H + 530, fill: 'url(#oceanGrid)', class: 'map-ocean-bg' }));
 
       const regionsGroup = createSvgEl('g', { class: 'map-regions-layer' });
       regionsGroupEl = regionsGroup;
