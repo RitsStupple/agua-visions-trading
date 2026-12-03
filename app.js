@@ -768,25 +768,202 @@
       });
     };
 
+    // Actionable Toast Notification helper
+    const toastRegion = document.getElementById('toastRegion');
+    const showQuoteToast = (itemName, addedQty) => {
+      if (!toastRegion) return;
+      // Keep at most 2 stacked toasts
+      while (toastRegion.children.length >= 2) {
+        toastRegion.firstElementChild.remove();
+      }
+
+      let totalUnits = 0;
+      quoteItems.forEach((it) => {
+        totalUnits += it.qty;
+      });
+
+      const toast = document.createElement('div');
+      toast.className = 'toast-card';
+
+      const icon = document.createElement('span');
+      icon.className = 'toast-icon';
+      icon.textContent = '✓';
+
+      const copy = document.createElement('div');
+      copy.className = 'toast-copy';
+      const title = document.createElement('div');
+      title.className = 'toast-title';
+      title.textContent = `Added ${addedQty > 1 ? `${addedQty}× ` : ''}${itemName}`;
+      const sub = document.createElement('div');
+      sub.className = 'toast-sub';
+      sub.textContent = `Quote List: ${totalUnits} total unit(s)`;
+      copy.append(title, sub);
+
+      const actionBtn = document.createElement('button');
+      actionBtn.type = 'button';
+      actionBtn.className = 'toast-action-btn';
+      actionBtn.textContent = 'View List';
+      actionBtn.addEventListener('click', () => {
+        toast.remove();
+        openDrawer();
+      });
+
+      toast.append(icon, copy, actionBtn);
+      toastRegion.appendChild(toast);
+
+      let timerId = null;
+      const scheduleDismiss = () => {
+        timerId = window.setTimeout(() => {
+          toast.classList.add('is-leaving');
+          window.setTimeout(() => toast.remove(), 260);
+        }, 4200);
+      };
+
+      toast.addEventListener('pointerenter', () => {
+        if (timerId) window.clearTimeout(timerId);
+      });
+      toast.addEventListener('pointerleave', scheduleDismiss);
+      scheduleDismiss();
+    };
+
+    const addItemToQuote = (sku, name, qty = 1) => {
+      if (!sku) return;
+      const safeQty = Math.max(1, Math.min(9999, parseInt(String(qty), 10) || 1));
+      if (quoteItems.has(sku)) {
+        quoteItems.get(sku).qty += safeQty;
+      } else {
+        quoteItems.set(sku, { sku, name, qty: safeQty });
+      }
+      syncButtonsAndBadge();
+      renderDrawer();
+      syncTextareaSummary();
+      showQuoteToast(name, safeQty);
+    };
+
     // Add to quote buttons on product cards
     document.querySelectorAll('[data-add-sku]').forEach((btn) => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
         const sku = btn.getAttribute('data-add-sku');
         const card = btn.closest('.product-card');
         const name = card?.getAttribute('data-name') || sku || 'Catalog Item';
-        if (!sku) return;
-
-        if (quoteItems.has(sku)) {
-          const existing = quoteItems.get(sku);
-          existing.qty += 1;
-        } else {
-          quoteItems.set(sku, { sku, name, qty: 1 });
-        }
-
-        syncButtonsAndBadge();
-        renderDrawer();
-        syncTextareaSummary();
+        addItemToQuote(sku, name, 1);
       });
+    });
+
+    // Product Quick-View Specification Modal
+    const qvBackdrop = document.getElementById('quickViewBackdrop');
+    const qvModal = document.getElementById('productQuickViewModal');
+    const qvCloseBtn = document.getElementById('closeQuickView');
+    const qvCategoryEl = document.getElementById('qvCategory');
+    const qvSkuEl = document.getElementById('qvSku');
+    const qvStockEl = document.getElementById('qvStock');
+    const qvStorageEl = document.getElementById('qvStorage');
+    const qvTitleEl = document.getElementById('qvTitle');
+    const qvSpecEl = document.getElementById('qvSpec');
+    const qvPackEl = document.getElementById('qvPack');
+    const qvDocsEl = document.getElementById('qvDocs');
+    const qvQtyMinus = document.getElementById('qvQtyMinus');
+    const qvQtyPlus = document.getElementById('qvQtyPlus');
+    const qvQtyInput = document.getElementById('qvQtyInput');
+    const qvAddBtn = document.getElementById('qvAddToQuoteBtn');
+    let activeQvItem = null;
+
+    const closeQuickView = () => {
+      if (!qvModal || !qvBackdrop) return;
+      qvBackdrop.classList.remove('is-visible');
+      qvModal.classList.remove('is-open');
+      window.setTimeout(() => {
+        if (!qvModal.classList.contains('is-open')) {
+          qvBackdrop.hidden = true;
+          qvModal.hidden = true;
+        }
+      }, 280);
+    };
+
+    const openQuickView = (card) => {
+      if (!qvModal || !qvBackdrop || !card) return;
+      const sku = card.getAttribute('data-sku') || '';
+      const name = card.getAttribute('data-name') || card.querySelector('.product-name')?.textContent || sku;
+      const cat = card.getAttribute('data-category') || 'medicine';
+      const catLabel = card.querySelector('.product-cat-pill')?.textContent || cat;
+      const spec = card.querySelector('.product-spec')?.textContent || '';
+      const pack = card.querySelector('.pack-unit')?.textContent || 'Standard Wholesale Pack';
+      const stockText = card.querySelector('.stock-pill')?.textContent?.trim() || 'In Stock';
+
+      activeQvItem = { sku, name };
+
+      if (qvCategoryEl) {
+        qvCategoryEl.textContent = catLabel;
+        qvCategoryEl.className = `product-cat-pill ${cat}`;
+      }
+      if (qvSkuEl) qvSkuEl.textContent = sku;
+      if (qvStockEl) {
+        qvStockEl.replaceChildren();
+        const dot = document.createElement('span');
+        dot.className = 'dot';
+        qvStockEl.append(dot, document.createTextNode(` ${stockText}`));
+      }
+      if (qvStorageEl) {
+        qvStorageEl.textContent =
+          cat === 'office'
+            ? 'Dry-Zone Commercial Warehouse'
+            : 'Climate-Monitored Clinical Storage';
+      }
+      if (qvTitleEl) qvTitleEl.textContent = name;
+      if (qvSpecEl) qvSpecEl.textContent = spec;
+      if (qvPackEl) qvPackEl.textContent = pack;
+      if (qvDocsEl) {
+        qvDocsEl.textContent =
+          cat === 'office'
+            ? 'Official SI, Delivery Receipt & PhilGEPS Docs'
+            : 'FDA CPR, Batch COA, Official SI & DR';
+      }
+      if (qvQtyInput) qvQtyInput.value = '1';
+
+      qvBackdrop.hidden = false;
+      qvModal.hidden = false;
+      window.requestAnimationFrame(() => {
+        qvBackdrop.classList.add('is-visible');
+        qvModal.classList.add('is-open');
+      });
+    };
+
+    document.querySelectorAll('.product-card').forEach((card) => {
+      const visual = card.querySelector('.product-visual');
+      const title = card.querySelector('.product-name');
+      [visual, title].forEach((trigger) => {
+        if (!trigger) return;
+        trigger.addEventListener('click', () => openQuickView(card));
+      });
+    });
+
+    if (qvCloseBtn) qvCloseBtn.addEventListener('click', closeQuickView);
+    if (qvBackdrop) qvBackdrop.addEventListener('click', closeQuickView);
+    if (qvQtyMinus && qvQtyInput) {
+      qvQtyMinus.addEventListener('click', () => {
+        const cur = parseInt(qvQtyInput.value, 10) || 1;
+        qvQtyInput.value = String(Math.max(1, cur - 1));
+      });
+    }
+    if (qvQtyPlus && qvQtyInput) {
+      qvQtyPlus.addEventListener('click', () => {
+        const cur = parseInt(qvQtyInput.value, 10) || 1;
+        qvQtyInput.value = String(Math.min(9999, cur + 1));
+      });
+    }
+    if (qvAddBtn) {
+      qvAddBtn.addEventListener('click', () => {
+        if (!activeQvItem) return;
+        const qty = parseInt(qvQtyInput?.value || '1', 10) || 1;
+        addItemToQuote(activeQvItem.sku, activeQvItem.name, qty);
+        closeQuickView();
+      });
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && qvModal && qvModal.classList.contains('is-open')) {
+        closeQuickView();
+      }
     });
 
     // Delegate +/- inside drawer
@@ -1603,6 +1780,60 @@
   };
 
   /* --------------------------------------------------------------------------
+     11. B2B DUAL-VIEW CATALOG SWITCHER & FLOATING BACK-TO-TOP BUTTON
+     -------------------------------------------------------------------------- */
+  const initCatalogViewToggle = () => {
+    const grid = document.getElementById('catalogGrid');
+    const buttons = Array.from(document.querySelectorAll('[data-catalog-view]'));
+    if (!grid || !buttons.length) return;
+
+    const applyView = (mode) => {
+      const isList = mode === 'list';
+      grid.classList.toggle('is-list-view', isList);
+      buttons.forEach((btn) => {
+        const active = btn.getAttribute('data-catalog-view') === mode;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+    };
+
+    try {
+      const saved = window.localStorage.getItem('avt-catalog-view');
+      if (saved === 'list' || saved === 'grid') applyView(saved);
+    } catch {
+      // Ignore storage errors
+    }
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-catalog-view') || 'grid';
+        applyView(mode);
+        try {
+          window.localStorage.setItem('avt-catalog-view', mode);
+        } catch {
+          // Ignore
+        }
+      });
+    });
+  };
+
+  const initBackToTop = () => {
+    const btn = document.getElementById('backToTopBtn');
+    if (!btn) return;
+
+    const onScroll = () => {
+      btn.classList.toggle('is-visible', (window.scrollY || document.documentElement.scrollTop) > 480);
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    btn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+    });
+  };
+
+  /* --------------------------------------------------------------------------
      BOOT ALL MODULES
      -------------------------------------------------------------------------- */
   document.addEventListener('DOMContentLoaded', () => {
@@ -1617,8 +1848,10 @@
     initEnhancedAnimations();
     initMetricCounters();
     initCatalogFilter();
+    initCatalogViewToggle();
     initFaqAccordion();
     initCoverageMap();
     initQuoteSystem();
+    initBackToTop();
   });
 })();

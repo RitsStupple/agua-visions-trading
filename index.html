@@ -434,20 +434,44 @@
           </div>
 
           <div class="catalog-controls">
-            <div class="catalog-search-box">
-              <svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="8"/>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-              </svg>
-              <input
-                type="search"
-                id="catalogSearchInput"
-                class="catalog-search-input"
-                placeholder="Search product or SKU (e.g. hyaluronate, bond paper)..."
-                maxlength="80"
-                aria-label="Search catalog products or SKU codes"
-              />
-              <button type="button" class="search-clear-btn" id="clearCatalogSearch" aria-label="Clear search" hidden>✕</button>
+            <div class="catalog-search-row">
+              <div class="catalog-search-box">
+                <svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"/>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <input
+                  type="search"
+                  id="catalogSearchInput"
+                  class="catalog-search-input"
+                  placeholder="Search product or SKU (e.g. hyaluronate, bond paper)..."
+                  maxlength="80"
+                  aria-label="Search catalog products or SKU codes"
+                />
+                <button type="button" class="search-clear-btn" id="clearCatalogSearch" aria-label="Clear search" hidden>✕</button>
+              </div>
+
+              <!-- B2B Dual-View Switcher: Grid vs Compact Spec List -->
+              <div class="view-toggle-group" role="group" aria-label="Catalog display layout">
+                <button type="button" class="view-toggle-btn is-active" id="viewGridBtn" data-catalog-view="grid" aria-pressed="true" title="Card Grid View">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="7" height="7" rx="1"/>
+                    <rect x="14" y="3" width="7" height="7" rx="1"/>
+                    <rect x="3" y="14" width="7" height="7" rx="1"/>
+                    <rect x="14" y="14" width="7" height="7" rx="1"/>
+                  </svg>
+                </button>
+                <button type="button" class="view-toggle-btn" id="viewListBtn" data-catalog-view="list" aria-pressed="false" title="Compact B2B Spec List View">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="8" y1="6" x2="21" y2="6"/>
+                    <line x1="8" y1="12" x2="21" y2="12"/>
+                    <line x1="8" y1="18" x2="21" y2="18"/>
+                    <line x1="3" y1="6" x2="3.01" y2="6"/>
+                    <line x1="3" y1="12" x2="3.01" y2="12"/>
+                    <line x1="3" y1="18" x2="3.01" y2="18"/>
+                  </svg>
+                </button>
+              </div>
             </div>
 
             <!-- Animated Sliding Pill Filter Bar -->
@@ -466,6 +490,26 @@
                 Office Supplies <span class="tab-count">3</span>
               </button>
             </div>
+          </div>
+        </div>
+
+        <!-- Contextual Compliance & Procurement Trust Strip -->
+        <div class="compliance-trust-strip reveal-up" style="--delay: 0.05s" aria-label="Compliance and Procurement Guarantees">
+          <div class="trust-pill">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            <span>FDA LTO &amp; CPR Verified</span>
+          </div>
+          <div class="trust-pill">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span>PhilGEPS &amp; Batch COA Ready</span>
+          </div>
+          <div class="trust-pill">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            <span>Cold-Chain &amp; Dry-Zone Packed</span>
+          </div>
+          <div class="trust-pill">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span>Click any product for Quick Specs &amp; Bulk Qty</span>
           </div>
         </div>
 
@@ -1299,6 +1343,62 @@
       </button>
     </div>
   </aside>
+
+  <!-- PRODUCT QUICK-VIEW SPECIFICATION MODAL -->
+  <div class="modal-backdrop" id="quickViewBackdrop" hidden></div>
+  <div class="quick-view-modal" id="productQuickViewModal" role="dialog" aria-modal="true" aria-labelledby="qvTitle" hidden>
+    <div class="qv-header">
+      <div class="qv-badges">
+        <span class="product-cat-pill" id="qvCategory">Eye Drops</span>
+        <span class="mono-code" id="qvSku">AVT-OPH-201</span>
+      </div>
+      <button type="button" class="drawer-close" id="closeQuickView" aria-label="Close product specifications">✕</button>
+    </div>
+
+    <div class="qv-body">
+      <div class="qv-status-row">
+        <span class="qv-stock-badge" id="qvStock"><span class="dot"></span> In Stock</span>
+        <span class="qv-compliance-tag" id="qvStorage">Clinical Storage Verified</span>
+      </div>
+
+      <h3 class="qv-title" id="qvTitle">Product Name</h3>
+      <p class="qv-spec" id="qvSpec">Product specification details.</p>
+
+      <div class="qv-meta-grid">
+        <div class="qv-meta-item">
+          <span class="coverage-meta-label">Packaging / Unit</span>
+          <strong class="coverage-meta-val" id="qvPack">Box / Bulk</strong>
+        </div>
+        <div class="qv-meta-item">
+          <span class="coverage-meta-label">Documentation Included</span>
+          <strong class="coverage-meta-val" id="qvDocs">Official SI, DR &amp; Batch COA</strong>
+        </div>
+      </div>
+
+      <div class="qv-order-row">
+        <div class="qv-qty-group" aria-label="Select quantity">
+          <span class="qv-qty-label">Qty:</span>
+          <button type="button" class="qty-btn" id="qvQtyMinus" aria-label="Decrease quantity">−</button>
+          <input type="number" id="qvQtyInput" class="qv-qty-input" value="1" min="1" max="9999" aria-label="Quantity to add" />
+          <button type="button" class="qty-btn" id="qvQtyPlus" aria-label="Increase quantity">+</button>
+        </div>
+
+        <button type="button" class="btn btn-primary qv-add-btn" id="qvAddToQuoteBtn">
+          <span>+ Add to Quote List</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTIONABLE TOAST NOTIFICATION REGION -->
+  <div class="toast-region" id="toastRegion" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- FLOATING BACK-TO-TOP BUTTON -->
+  <button type="button" class="back-to-top-btn" id="backToTopBtn" aria-label="Back to top" title="Back to top">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 19V5M5 12l7-7 7 7"/>
+    </svg>
+  </button>
 
   <!-- FLOATING MESSENGER & CALL QUICK-CONNECT DOCK -->
   <div class="floating-contact-dock" aria-label="Quick Contact Shortcuts">

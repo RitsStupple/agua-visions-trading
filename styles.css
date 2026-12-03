@@ -4155,6 +4155,509 @@ html:not([data-theme="dark"]) .form-field textarea:focus {
 }
 
 /* ==========================================================================
+   PRO B2B UPGRADES: DUAL VIEW, TRUST STRIP, QUICK-VIEW MODAL, TOASTS & TOP
+   ========================================================================== */
+.catalog-search-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(468px, 100%);
+}
+
+.catalog-search-row .catalog-search-box {
+  flex: 1;
+  width: auto;
+}
+
+.view-toggle-group {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.view-toggle-btn {
+  width: 34px;
+  height: 32px;
+  border-radius: var(--radius-pill);
+  display: grid;
+  place-items: center;
+  color: var(--ink-600);
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.view-toggle-btn:hover {
+  color: var(--ink-950);
+}
+
+.view-toggle-btn.is-active {
+  background: var(--bg-surface);
+  color: var(--aqua-600);
+  box-shadow: 0 2px 8px rgba(7, 25, 33, 0.08);
+}
+
+/* Contextual Compliance & Procurement Trust Strip */
+.compliance-trust-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  padding: 12px 18px;
+  margin-bottom: 24px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  box-shadow: var(--shadow-sm);
+}
+
+.trust-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-800);
+}
+
+.trust-pill svg {
+  color: var(--aqua-600);
+  flex-shrink: 0;
+}
+
+/* Make product visual & title clickable for Quick-View */
+.product-visual,
+.product-name {
+  cursor: pointer;
+}
+
+.product-card:hover .product-name {
+  color: var(--aqua-600);
+}
+
+/* Compact B2B Spec List View */
+.catalog-grid.is-list-view {
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.catalog-grid.is-list-view .product-card {
+  display: grid;
+  grid-template-columns: 76px 1fr auto;
+  align-items: center;
+  gap: 18px;
+  padding: 14px 20px;
+}
+
+.catalog-grid.is-list-view .product-card-top {
+  grid-column: 2;
+  grid-row: 1;
+  margin-bottom: 4px;
+  justify-content: flex-start;
+  gap: 10px;
+}
+
+.catalog-grid.is-list-view .product-visual {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  height: 76px;
+  width: 76px;
+  margin-bottom: 0;
+}
+
+.catalog-grid.is-list-view .product-icon-art {
+  width: 40px;
+  height: 40px;
+}
+
+.catalog-grid.is-list-view .stock-pill {
+  display: none;
+}
+
+.catalog-grid.is-list-view .product-info {
+  grid-column: 2 / span 2;
+  grid-row: 2;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 6px 20px;
+}
+
+.catalog-grid.is-list-view .product-name {
+  margin-bottom: 2px;
+  font-size: 1rem;
+}
+
+.catalog-grid.is-list-view .product-spec {
+  grid-column: 1;
+  margin-bottom: 0;
+  font-size: 0.83rem;
+}
+
+.catalog-grid.is-list-view .product-meta-row {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  border-top: none;
+  padding-top: 0;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+/* Product Quick-View Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 24, 33, 0.56);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  z-index: 1420;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+
+.modal-backdrop.is-visible {
+  opacity: 1;
+}
+
+.quick-view-modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -46%) scale(0.96);
+  width: min(540px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  z-index: 1450;
+  opacity: 0;
+  transition: opacity 0.3s var(--ease-out-expo), transform 0.35s var(--ease-out-expo);
+}
+
+.quick-view-modal.is-open {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.qv-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.qv-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.qv-body {
+  padding: 24px;
+}
+
+.qv-status-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.qv-stock-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(16, 185, 129, 0.12);
+  color: #059669;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.qv-stock-badge .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #10B981;
+}
+
+.qv-compliance-tag {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-400);
+}
+
+.qv-title {
+  font-size: 1.32rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink-950);
+  margin-bottom: 10px;
+}
+
+.qv-spec {
+  font-size: 0.93rem;
+  color: var(--ink-600);
+  margin-bottom: 18px;
+}
+
+.qv-meta-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.qv-meta-item {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-page);
+  border: 1px solid var(--border-light);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.qv-order-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.qv-qty-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-page);
+  border: 1px solid var(--border-strong);
+}
+
+.qv-qty-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-600);
+  padding-left: 4px;
+}
+
+.qv-qty-input {
+  width: 52px;
+  text-align: center;
+  border: none;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink-950);
+}
+
+.qv-qty-input:focus {
+  outline: none;
+}
+
+.qv-add-btn {
+  flex: 1;
+  min-width: 190px;
+}
+
+/* Actionable Toast Notifications (Bottom-Left) */
+.toast-region {
+  position: fixed;
+  left: 22px;
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  z-index: 1380;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+  max-width: min(370px, calc(100vw - 32px));
+}
+
+.toast-card {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: rgba(6, 24, 33, 0.95);
+  color: #FFFFFF;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  box-shadow: 0 18px 40px -8px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(12px);
+  animation: toastSlideIn 0.38s var(--ease-out-expo) both;
+}
+
+.toast-card.is-leaving {
+  opacity: 0;
+  transform: translateY(10px) scale(0.96);
+  transition: opacity 0.24s ease, transform 0.24s ease;
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.toast-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(16, 185, 129, 0.2);
+  color: #34D399;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 0.82rem;
+  flex-shrink: 0;
+}
+
+.toast-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.toast-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #F0F8FF;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.toast-sub {
+  font-size: 0.74rem;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.toast-action-btn {
+  padding: 6px 11px;
+  border-radius: var(--radius-pill);
+  background: var(--aqua-500);
+  color: #FFFFFF;
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.toast-action-btn:hover {
+  background: #38BDF8;
+  transform: translateY(-1px);
+}
+
+/* Floating Back-to-Top Button */
+.back-to-top-btn {
+  position: fixed;
+  right: 22px;
+  bottom: calc(78px + env(safe-area-inset-bottom));
+  z-index: 1090;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--bg-surface);
+  color: var(--ink-950);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-md);
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  transition: opacity 0.28s ease, visibility 0.28s ease, transform 0.32s var(--ease-out-expo), border-color 0.2s ease, color 0.2s ease;
+}
+
+.back-to-top-btn.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.back-to-top-btn:hover {
+  border-color: var(--aqua-500);
+  color: var(--aqua-600);
+  transform: translateY(-3px);
+}
+
+html[data-theme="dark"] .qv-stock-badge {
+  color: #34D399;
+}
+
+html[data-theme="dark"] .modal-backdrop {
+  background: rgba(2, 8, 13, 0.76);
+}
+
+html[data-theme="dark"] .toast-card {
+  background: rgba(11, 29, 40, 0.96);
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+@media (max-width: 768px) {
+  .catalog-grid.is-list-view .product-card {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .catalog-grid.is-list-view .product-visual {
+    display: none;
+  }
+
+  .catalog-grid.is-list-view .product-card-top,
+  .catalog-grid.is-list-view .product-info {
+    grid-column: 1;
+    grid-row: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .catalog-grid.is-list-view .product-meta-row {
+    grid-column: 1;
+    grid-row: auto;
+    flex-direction: row;
+    align-items: center;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-light);
+  }
+
+  .qv-meta-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .toast-region {
+    left: 14px;
+    right: 14px;
+    bottom: calc(74px + env(safe-area-inset-bottom));
+    max-width: none;
+  }
+
+  .back-to-top-btn {
+    right: 14px;
+    bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+}
+
+/* ==========================================================================
    OFFICIAL PRINTABLE A4 RFQ / CANVASS SLIP (@media print)
    ========================================================================== */
 .print-rfq-sheet {
@@ -4181,6 +4684,10 @@ html:not([data-theme="dark"]) .form-field textarea:focus {
   .site-footer,
   .drawer-backdrop,
   .quote-drawer,
+  .modal-backdrop,
+  .quick-view-modal,
+  .toast-region,
+  .back-to-top-btn,
   .floating-contact-dock {
     display: none !important;
   }
