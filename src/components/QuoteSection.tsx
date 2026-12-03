@@ -1,5 +1,6 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { ArrowRight, Check, Mail, MessageCircle, Printer } from 'lucide-react';
+import { QUICK_JUMP_ORDER, REGION_COVERAGE } from '../data/regions';
 
 export interface QuoteItem {
   sku: string;
@@ -14,6 +15,7 @@ export interface RfqSnapshot {
   workEmail: string;
   categoryKey: string;
   categoryLabel: string;
+  deliveryArea: string;
   notes: string;
   items: QuoteItem[];
 }
@@ -21,6 +23,8 @@ export interface RfqSnapshot {
 interface QuoteSectionProps {
   quoteItems: QuoteItem[];
   quoteNotes: string;
+  deliveryRegionId: string;
+  onDeliveryRegionChange: (id: string) => void;
   onQuoteNotesChange: (val: string) => void;
   onClearQuoteItems: () => void;
   onPrintSnapshot: (snap: RfqSnapshot) => void;
@@ -36,6 +40,8 @@ const CATEGORY_LABELS: Record<string, string> = {
 export function QuoteSection({
   quoteItems,
   quoteNotes,
+  deliveryRegionId,
+  onDeliveryRegionChange,
   onQuoteNotesChange,
   onClearQuoteItems,
   onPrintSnapshot,
@@ -47,7 +53,9 @@ export function QuoteSection({
   const [honeypot, setHoneypot] = useState('');
   const [errors, setErrors] = useState<Record<string, boolean>>({});
   const [submitted, setSubmitted] = useState<{ snap: RfqSnapshot; message: string } | null>(null);
-  const [copiedMsg, setCopiedMsg] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'manual'>('idle');
+  const [isSending, setIsSending] = useState(false);
+  const sending = useRef(false);
 
   const buildPlainTextRfq = (snap: RfqSnapshot) => {
     const itemLines =
@@ -60,6 +68,7 @@ export function QuoteSection({
       `Organization: ${snap.organization}`,
       `Email: ${snap.workEmail}`,
       `Primary Category: ${snap.categoryLabel}`,
+      `Delivery Area: ${snap.deliveryArea || 'To be confirmed'}`,
       '',
       'Items:',
       itemLines,
@@ -71,7 +80,7 @@ export function QuoteSection({
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (honeypot) return;
+    if (honeypot || sending.current) return;
 
     const nextErr: Record<string, boolean> = {
       fullName: fullName.trim().length < 2,
@@ -81,7 +90,11 @@ export function QuoteSection({
     setErrors(nextErr);
     if (Object.values(nextErr).some(Boolean)) return;
 
-    const refCode = `#AVT-${Math.floor(1000 + Math.random() * 9000)}`;
+    sending.current = true;
+    setIsSending(true);
+    setSubmitted(null);
+    setCopyStatus('idle');
+    const refCode = `#AVT-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
     const snap: RfqSnapshot = {
       refCode,
       fullName: fullName.trim(),
@@ -89,17 +102,18 @@ export function QuoteSection({
       workEmail: workEmail.trim(),
       categoryKey: category,
       categoryLabel: CATEGORY_LABELS[category] || category,
+      deliveryArea: REGION_COVERAGE[deliveryRegionId]?.title ?? '',
       notes: quoteNotes.trim(),
       items: [...quoteItems],
     };
 
-    let message =
-      'Your itemized RFQ has been prepared. Choose your preferred instant dispatch channel below or save an official PDF canvass sheet:';
+    let delivered = false;
 
     try {
       const resp = await fetch('/api/quote', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(15000),
         body: JSON.stringify({
           refCode: snap.refCode,
           fullName: snap.fullName,
@@ -111,34 +125,37 @@ export function QuoteSection({
         }),
       });
       if (resp.ok) {
-        const result = (await resp.json()) as { deliveredVia?: string };
-        if (result.deliveredVia === 'email_api') {
-          message =
-            'Your itemized RFQ has been emailed directly to Agua Visions Trading! You can also message us on Messenger or save your official PDF canvass slip below:';
-        }
+        const result = (await resp.json()) as { ok?: boolean; deliveredVia?: string };
+        delivered = result.ok === true && result.deliveredVia === 'email_api';
       }
     } catch {
       // Static fallback still offers Email / Messenger / Print
+    } finally {
+      sending.current = false;
+      setIsSending(false);
     }
 
-    setSubmitted({ snap, message });
-    setFullName('');
-    setOrganization('');
-    setWorkEmail('');
-    onQuoteNotesChange('');
-    onClearQuoteItems();
+    setSubmitted({ snap, message: delivered
+      ? 'Your RFQ was emailed to Agua Visions Trading. You can also save a copy for your records.'
+      : 'Automatic email delivery could not be confirmed. Your draft is still here. Use Email or Messenger to send it, or save a PDF.' });
+    if (delivered) {
+      setFullName('');
+      setOrganization('');
+      setWorkEmail('');
+      onQuoteNotesChange('');
+      onClearQuoteItems();
+    }
   };
 
   const handleCopyMessenger = async () => {
     if (!submitted) return;
     try {
-      await navigator.clipboard?.writeText(buildPlainTextRfq(submitted.snap));
-      setCopiedMsg(true);
-      window.setTimeout(() => setCopiedMsg(false), 3000);
+      if (!navigator.clipboard) throw new Error('Clipboard unavailable');
+      await navigator.clipboard.writeText(buildPlainTextRfq(submitted.snap));
+      setCopyStatus('copied');
     } catch {
-      // ignore
+      setCopyStatus('manual');
     }
-    window.open('https://m.me/aguavisionstrading', '_blank', 'noopener,noreferrer');
   };
 
   const mailtoHref = submitted
@@ -234,6 +251,7 @@ export function QuoteSection({
               className="sr-only"
             />
 
+            <fieldset disabled={isSending} className="min-w-0">
             <div className="grid sm:grid-cols-2 items-end gap-4 mb-4">
               <div className="min-w-0">
                 <label htmlFor="rfqFullName" className="block text-xs font-bold text-slate-800 dark:text-sky-100 mb-1.5">
@@ -243,6 +261,7 @@ export function QuoteSection({
                   id="rfqFullName"
                   type="text"
                   value={fullName}
+                  aria-invalid={errors.fullName || undefined}
                   onChange={(e) => {
                     setFullName(e.target.value);
                     setErrors((prev) => ({ ...prev, fullName: false }));
@@ -265,6 +284,7 @@ export function QuoteSection({
                   id="rfqOrg"
                   type="text"
                   value={organization}
+                  aria-invalid={errors.organization || undefined}
                   onChange={(e) => {
                     setOrganization(e.target.value);
                     setErrors((prev) => ({ ...prev, organization: false }));
@@ -289,6 +309,7 @@ export function QuoteSection({
                   id="rfqEmail"
                   type="email"
                   value={workEmail}
+                  aria-invalid={errors.workEmail || undefined}
                   onChange={(e) => {
                     setWorkEmail(e.target.value);
                     setErrors((prev) => ({ ...prev, workEmail: false }));
@@ -321,6 +342,27 @@ export function QuoteSection({
               </div>
             </div>
 
+            <div className="mb-4">
+              <label htmlFor="rfqDeliveryRegion" className="block text-xs font-bold text-slate-800 dark:text-sky-100 mb-1.5">Delivery region</label>
+              <select
+                id="rfqDeliveryRegion"
+                className="custom-select w-full h-[46px] pl-3.5 pr-9 rounded-xl border border-[#C7DCE9] dark:border-sky-300/20 text-sm bg-[#F4F9FC] dark:bg-[#0C1F2B] text-slate-950 dark:text-sky-50 focus:ring-3 focus:ring-sky-500/20"
+                value={deliveryRegionId}
+                onChange={(e) => onDeliveryRegionChange(e.target.value)}
+              >
+                <option value="">To be confirmed</option>
+                {QUICK_JUMP_ORDER.map((id) => <option key={id} value={id}>{REGION_COVERAGE[id].shortLabel}</option>)}
+              </select>
+              {deliveryRegionId && <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-300">Estimated dispatch: {REGION_COVERAGE[deliveryRegionId].eta}</p>}
+            </div>
+
+            {quoteItems.length > 0 && <div className="mb-4 rounded-xl border border-[#C7DCE9] dark:border-sky-300/20 px-3.5 py-3">
+              <h3 className="text-xs font-bold text-slate-800 dark:text-sky-100">Items in your RFQ</h3>
+              <ul aria-label="Items in your RFQ" className="mt-2 space-y-1 text-xs text-slate-700 dark:text-slate-300">
+                {quoteItems.map((item) => <li key={item.sku} className="flex justify-between gap-3"><span>{item.name}</span><span className="shrink-0 font-semibold">×{item.qty}</span></li>)}
+              </ul>
+            </div>}
+
             <div className="mb-5">
               <label htmlFor="rfqNotes" className="block text-xs font-bold text-slate-800 dark:text-sky-100 mb-1.5">
                 Items Needed / RFQ Details / Quantities
@@ -331,18 +373,21 @@ export function QuoteSection({
                 maxLength={2000}
                 value={quoteNotes}
                 onChange={(e) => onQuoteNotesChange(e.target.value)}
-                placeholder="Type your needed medicines, eye drops, or office supplies—or click '+ Add to Quote' on any catalog product above to auto-fill here..."
+                placeholder="Add custom items, delivery instructions or specifications. Catalog items appear above."
                 className="w-full min-h-[112px] p-3.5 rounded-xl border border-[#C7DCE9] dark:border-sky-300/20 text-sm bg-[#F4F9FC] dark:bg-[#0C1F2B] text-slate-950 dark:text-sky-50 placeholder:text-slate-400 focus:outline-none focus:bg-white dark:focus:bg-[#102838] focus:border-sky-500 focus:ring-3 focus:ring-sky-500/20 resize-y transition-all"
               />
             </div>
 
+            {Object.values(errors).some(Boolean) && <p role="alert" className="mb-3 text-sm font-semibold text-red-700 dark:text-red-300">Enter your name, organization, and a valid email address.</p>}
             <button
               type="submit"
+              disabled={isSending}
               className="w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-sky-600 to-sky-700 hover:from-sky-500 hover:to-sky-600 text-white font-bold text-sm sm:text-base inline-flex items-center justify-center gap-2 shadow-[0_12px_26px_-6px_rgba(2,132,199,0.5)] hover:-translate-y-0.5 transition-all cursor-pointer"
             >
-              <span>Submit Quotation Request</span>
+              <span>{isSending ? 'Submitting request…' : 'Submit Quotation Request'}</span>
               <ArrowRight size={17} />
             </button>
+            </fieldset>
 
             <p className="mt-3 text-center text-[0.76rem] font-medium text-slate-600 dark:text-slate-400">
               Prescription pharmaceutical &amp; ophthalmic orders require valid FDA LTO / clinic credentials upon fulfillment.
@@ -374,8 +419,12 @@ export function QuoteSection({
                       onClick={handleCopyMessenger}
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-600 text-white text-xs font-bold hover:bg-sky-500 cursor-pointer"
                     >
-                      <MessageCircle size={13} /> {copiedMsg ? 'Copied! Opening...' : 'Copy & Open Messenger'}
+                      {copyStatus === 'copied' ? 'RFQ copied' : 'Copy RFQ'}
                     </button>
+                    <a href="https://m.me/aguavisionstrading" target="_blank" rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-600 text-white text-xs font-bold hover:bg-sky-500">
+                      <MessageCircle size={13} /> Open Messenger
+                    </a>
                     <button
                       type="button"
                       onClick={() => onPrintSnapshot(submitted.snap)}
@@ -384,6 +433,10 @@ export function QuoteSection({
                       <Printer size={13} /> Print / Save PDF
                     </button>
                   </div>
+                  {copyStatus === 'manual' && <label className="mt-3 block font-semibold">Copy this RFQ manually
+                    <textarea readOnly rows={5} value={buildPlainTextRfq(submitted.snap)} onFocus={(e) => e.currentTarget.select()}
+                      className="mt-1 block w-full rounded bg-white p-2 text-slate-950" />
+                  </label>}
                 </div>
               </div>
             )}

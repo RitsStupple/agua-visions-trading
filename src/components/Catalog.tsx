@@ -7,6 +7,7 @@ import {
   FolderOpen,
   LayoutGrid,
   List,
+  MapPin,
   Minus,
   Package,
   Pill,
@@ -426,12 +427,14 @@ export function Catalog({ activeFilter, onFilterChange, quoteSkus, onAddToQuote 
               Send us your itemized list for same-day wholesale pricing and FDA documentation.
             </span>
           </div>
-          <a
-            href="#quote-section"
-            className="px-6 py-3 rounded-full bg-slate-950 dark:bg-sky-600 hover:bg-sky-600 dark:hover:bg-sky-500 text-white text-sm font-semibold whitespace-nowrap transition-colors"
-          >
-            Submit Custom PR List →
-          </a>
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <a href="#coverage" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-slate-900/15 px-4 py-2 text-sm font-bold text-slate-900 hover:border-teal-600 dark:border-sky-300/20 dark:text-sky-100">
+              <MapPin size={16} aria-hidden="true" /> Check delivery coverage
+            </a>
+            <a href="#quote-section" className="inline-flex min-h-11 items-center rounded-full bg-slate-950 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-sky-600 dark:bg-sky-600 dark:hover:bg-sky-500">
+              Submit Custom PR List →
+            </a>
+          </div>
         </div>
       </div>
 

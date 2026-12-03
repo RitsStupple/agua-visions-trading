@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, MapPin, Minus, Plus, RotateCcw } from 'lucide-react';
+import { ArrowRight, MapPin, Minus, Plus, RotateCcw, Search } from 'lucide-react';
 import {
   MAP_GEOGRAPHY,
   NATIONAL_LABELS,
@@ -11,7 +11,8 @@ import {
 } from '../data/regions';
 
 interface PhilippinesCoverageMapProps {
-  onRequestRegionQuote: (regionTitle: string) => void;
+  deliveryRegionId: string;
+  onRequestRegionQuote: (regionId: string) => void;
 }
 
 interface ViewState {
@@ -53,10 +54,13 @@ const TIER_DOT_CLASS: Record<DeliveryTier, string> = {
   nationwide: 'bg-slate-500',
 };
 
-export function PhilippinesCoverageMap({ onRequestRegionQuote }: PhilippinesCoverageMapProps) {
+export function PhilippinesCoverageMap({ deliveryRegionId, onRequestRegionQuote }: PhilippinesCoverageMapProps) {
   const [regions, setRegions] = useState<RegionBoundary[]>([]);
-  const [selectedId, setSelectedId] = useState<string>('01');
-  const [hasSelection, setHasSelection] = useState(false);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  const hasSelection = selectedId !== null;
   const [view, setView] = useState<ViewState>({ x: 0, y: 0, zoom: 1 });
   const [tooltip, setTooltip] = useState<{ text: string; left: number; top: number } | null>(null);
 
@@ -64,6 +68,7 @@ export function PhilippinesCoverageMap({ onRequestRegionQuote }: PhilippinesCove
   const wrapRef = useRef<HTMLDivElement>(null);
   const hubListRef = useRef<HTMLDivElement>(null);
   const chipRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const pendingRegion = useRef<string | null>(null);
 
   // Keep latest view in ref for smooth rAF camera glides & drag
   const viewRef = useRef<ViewState>(view);
@@ -83,24 +88,35 @@ export function PhilippinesCoverageMap({ onRequestRegionQuote }: PhilippinesCove
     if (!el) return;
     let active = true;
     let fetched = false;
+    const aborter = new AbortController();
 
     const loadBoundaries = () => {
       if (fetched) return;
       fetched = true;
-      fetch('/assets/ph-regions.json')
-        .then((res) => (res.ok ? res.json() : Promise.reject(new Error('Failed'))))
-        .then((data: RegionBoundary[]) => {
+      fetch('/assets/ph-regions.json', { signal: aborter.signal })
+        .then((res) => {
+          if (!res.ok) throw new Error('Could not load the coverage map');
+          return res.json() as Promise<RegionBoundary[]>;
+        })
+        .then((data) => {
+          if (!Array.isArray(data) || data.length !== QUICK_JUMP_ORDER.length ||
+              new Set(data.map((region) => region?.id)).size !== QUICK_JUMP_ORDER.length ||
+              !data.every((region) => region && Object.hasOwn(REGION_COVERAGE, region.id) && region.path &&
+                region.bounds?.length === 4 && region.bounds.every(Number.isFinite))) {
+            throw new Error('Invalid coverage boundaries');
+          }
           if (active) setRegions(data);
         })
         .catch(() => {
-          // Graceful fallback
+          if (active) setLoadFailed(true);
         });
     };
 
-    if (!('IntersectionObserver' in window)) {
+    if (loadAttempt || !('IntersectionObserver' in window)) {
       loadBoundaries();
       return () => {
         active = false;
+        aborter.abort();
       };
     }
 
@@ -117,9 +133,10 @@ export function PhilippinesCoverageMap({ onRequestRegionQuote }: PhilippinesCove
 
     return () => {
       active = false;
+      aborter.abort();
       obs.disconnect();
     };
-  }, []);
+  }, [loadAttempt]);
 
   const cancelAnim = useCallback(() => {
     if (animRafRef.current !== null) {
@@ -166,10 +183,10 @@ export function PhilippinesCoverageMap({ onRequestRegionQuote }: PhilippinesCove
     const list = hubListRef.current;
     const chip = chipRefs.current[regionId];
     if (!list || !chip) return;
-    const targetTop = chip.offsetTop - list.offsetTop - (list.clientHeight - chip.clientHeight) / 2;
+    const targetTop = list.scrollTop + chip.getBoundingClientRect().top - list.getBoundingClientRect().top - (list.clientHeight - chip.clientHeight) / 2;
     list.scrollTo({
       top: Math.max(0, targetTop),
-      behavior: 'smooth',
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
     });
   }, []);
 
@@ -177,11 +194,14 @@ export function PhilippinesCoverageMap({ onRequestRegionQuote }: PhilippinesCove
     (regionId: string) => {
       setTooltip(null);
       setSelectedId(regionId);
-      setHasSelection(true);
       scrollChipIntoCenter(regionId);
 
       const reg = regions.find((r) => r.id === regionId);
-      if (!reg) return;
+      if (!reg) {
+        pendingRegion.current = regionId;
+        return;
+      }
+      pendingRegion.current = null;
 
       const [left, top, right, bottom] = reg.bounds;
       const zoom = Math.max(1.65, Math.min(4.2, MAP_W / (right - left + 75), MAP_H / (bottom - top + 75)));
@@ -193,9 +213,14 @@ export function PhilippinesCoverageMap({ onRequestRegionQuote }: PhilippinesCove
     [regions, animateViewTo, scrollChipIntoCenter]
   );
 
+  useEffect(() => {
+    if (regions.length && pendingRegion.current) focusRegion(pendingRegion.current);
+  }, [regions, focusRegion]);
+
   const resetToFullMap = useCallback(() => {
     setTooltip(null);
-    setHasSelection(false);
+    setSelectedId(null);
+    pendingRegion.current = null;
     animateViewTo({ x: 0, y: 0, zoom: 1 }, 460);
   }, [animateViewTo]);
 
@@ -214,9 +239,11 @@ export function PhilippinesCoverageMap({ onRequestRegionQuote }: PhilippinesCove
   );
 
   const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (!e.isPrimary || e.button !== 0) return;
+    dragRef.current = null;
     didPanRef.current = false;
+    if (viewRef.current.zoom <= 1.01) return;
     cancelAnim();
-    if (viewRef.current.zoom <= 1.01 || e.button !== 0) return;
     // IMPORTANT: Do NOT call setPointerCapture here — only capture after a 4px drag
     // so clicking another region while zoomed in ALWAYS hits the clicked <path>!
     dragRef.current = {
@@ -230,7 +257,7 @@ export function PhilippinesCoverageMap({ onRequestRegionQuote }: PhilippinesCove
 
   const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
     const drag = dragRef.current;
-    if (!drag || !svgRef.current) return;
+    if (!drag || e.pointerId !== drag.pointerId || !svgRef.current) return;
     const dx = e.clientX - drag.x;
     const dy = e.clientY - drag.y;
     if (!didPanRef.current && Math.hypot(dx, dy) < 4) return;
@@ -243,18 +270,20 @@ export function PhilippinesCoverageMap({ onRequestRegionQuote }: PhilippinesCove
       }
     }
     didPanRef.current = true;
-    const rect = svgRef.current.getBoundingClientRect();
+    const matrix = svgRef.current.getScreenCTM();
+    if (!matrix) return;
+    const currentZoom = viewRef.current.zoom;
     setView(
       clampView(
-        drag.startView.x - (dx * MAP_W) / rect.width / drag.startView.zoom,
-        drag.startView.y - (dy * MAP_H) / rect.height / drag.startView.zoom,
+        drag.startView.x - dx / matrix.a * currentZoom / drag.startView.zoom,
+        drag.startView.y - dy / matrix.d * currentZoom / drag.startView.zoom,
         drag.startView.zoom
       )
     );
   };
 
-  const handlePointerUp = () => {
-    dragRef.current = null;
+  const handlePointerUp = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (dragRef.current?.pointerId === e.pointerId) dragRef.current = null;
   };
 
   const handleShowTooltip = (e: React.MouseEvent, text: string) => {
@@ -267,13 +296,15 @@ export function PhilippinesCoverageMap({ onRequestRegionQuote }: PhilippinesCove
     setTooltip({ text, left, top });
   };
 
-  // Render selected region last so its luminous border sits cleanly above neighbors
-  const orderedRegions = useMemo(() => {
-    if (!hasSelection) return regions;
-    return [...regions].sort((a, b) => (a.id === selectedId ? 1 : b.id === selectedId ? -1 : 0));
-  }, [regions, selectedId, hasSelection]);
-
-  const activeInfo = REGION_COVERAGE[selectedId] ?? REGION_COVERAGE['01'];
+  const visibleRegionIds = useMemo(() => {
+    const terms = search.toLocaleLowerCase('en-PH').trim().split(/\s+/).filter(Boolean);
+    return QUICK_JUMP_ORDER.filter((id) => {
+      const { shortLabel, title, areas, code } = REGION_COVERAGE[id];
+      const searchable = [shortLabel, title, areas, code].join(' ').toLocaleLowerCase('en-PH');
+      return terms.every((term) => searchable.includes(term));
+    });
+  }, [search]);
+  const activeInfo = selectedId ? REGION_COVERAGE[selectedId] : null;
   const viewBox = `${view.x.toFixed(2)} ${view.y.toFixed(2)} ${(MAP_W / view.zoom).toFixed(2)} ${(MAP_H / view.zoom).toFixed(2)}`;
 
   return (
@@ -290,24 +321,24 @@ export function PhilippinesCoverageMap({ onRequestRegionQuote }: PhilippinesCove
             Where we are <em className="editorial-italic text-sky-600 dark:text-sky-400">available.</em>
           </h2>
           <p className="text-base text-slate-600 dark:text-slate-300/85">
-            Headquartered in Aringay, La Union (Region I), Agua Visions Trading delivers medicines, sterile eye drops, and institutional office supplies across all 18 Philippine regions. Click any region or hub pin to center and inspect coverage.
+            Check dispatch estimates and service areas across all 18 Philippine regions. Select a region on the map or in the list to add it to your quotation request.
           </p>
         </div>
 
-        <div className="grid lg:grid-cols-[1.08fr_0.92fr] gap-7 items-start">
+        <div className="grid lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-6 items-start">
           {/* Interactive Map Card */}
           <div className="rounded-3xl bg-white dark:bg-[#0B1D28] border border-slate-900/10 dark:border-sky-300/15 shadow-[0_18px_40px_-12px_rgba(7,45,72,0.12)] dark:shadow-[0_24px_56px_-12px_rgba(0,0,0,0.6)] overflow-hidden flex flex-col">
             {/* Map Toolbar */}
             <div className="flex items-center justify-between flex-wrap gap-3 px-5 py-3.5 border-b border-slate-900/8 dark:border-sky-300/12">
               <div className="inline-flex items-center gap-2 text-sm font-bold text-slate-950 dark:text-sky-50">
                 <MapPin size={16} className="text-sky-600 dark:text-sky-400 shrink-0" />
-                <span>{hasSelection ? activeInfo.title.split(' — ')[0] : 'Philippines Coverage (18 Regions)'}</span>
+                <span>{activeInfo ? activeInfo.title.split(' — ')[0] : 'Philippines Coverage (18 Regions)'}</span>
               </div>
               <div className="inline-flex items-center gap-1.5" role="group" aria-label="Map zoom controls">
                 <button
                   type="button"
                   onClick={() => zoomBy(1.4)}
-                  disabled={view.zoom >= 5.5}
+                  disabled={!regions.length || view.zoom >= 5.5}
                   aria-label="Zoom in"
                   className="w-8 h-8 rounded-lg border border-slate-900/15 dark:border-sky-300/20 bg-[#F3F8FC] dark:bg-[#07151F] text-slate-800 dark:text-sky-100 grid place-items-center hover:border-sky-500 hover:text-sky-600 disabled:opacity-40 cursor-pointer transition-colors"
                 >
@@ -316,7 +347,7 @@ export function PhilippinesCoverageMap({ onRequestRegionQuote }: PhilippinesCove
                 <button
                   type="button"
                   onClick={() => zoomBy(1 / 1.4)}
-                  disabled={view.zoom <= 1.01}
+                  disabled={!regions.length || view.zoom <= 1.01}
                   aria-label="Zoom out"
                   className="w-8 h-8 rounded-lg border border-slate-900/15 dark:border-sky-300/20 bg-[#F3F8FC] dark:bg-[#07151F] text-slate-800 dark:text-sky-100 grid place-items-center hover:border-sky-500 hover:text-sky-600 disabled:opacity-40 cursor-pointer transition-colors"
                 >
@@ -328,7 +359,7 @@ export function PhilippinesCoverageMap({ onRequestRegionQuote }: PhilippinesCove
                   className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-slate-900/15 dark:border-sky-300/20 bg-[#F3F8FC] dark:bg-[#07151F] text-xs font-bold text-slate-800 dark:text-sky-100 hover:border-sky-500 hover:text-sky-600 cursor-pointer transition-colors"
                 >
                   <RotateCcw size={12} />
-                  <span>Full Map</span>
+                  <span>Reset map</span>
                 </button>
               </div>
             </div>
@@ -336,8 +367,14 @@ export function PhilippinesCoverageMap({ onRequestRegionQuote }: PhilippinesCove
             {/* Map SVG Canvas */}
             <div
               ref={wrapRef}
-              className="relative w-full aspect-[440/480] max-h-[560px] overflow-hidden select-none bg-[radial-gradient(circle_at_50%_42%,#CEE2F0_0%,#B7D2E5_100%)] dark:bg-[linear-gradient(180deg,#061520_0%,#091E2D_100%)]"
+              className="relative w-full aspect-[440/480] max-h-[560px] overflow-hidden select-none bg-[#E7F2F6] dark:bg-[#091E2D]"
             >
+              {!regions.length && <div role="status" className="absolute inset-0 z-10 grid place-items-center px-5 text-center text-sm text-slate-700 dark:text-slate-200">
+                <div className="max-w-xs rounded-xl border border-slate-900/10 bg-white p-4 dark:border-sky-300/20 dark:bg-[#0B1D28]">
+                  {loadFailed ? <><p>Map boundaries are unavailable. You can still select a delivery region from the list.</p>
+                    <button type="button" className="mt-3 font-bold text-sky-700 underline dark:text-sky-300" onClick={() => { setLoadFailed(false); setLoadAttempt((n) => n + 1); }}>Retry map</button></> : 'Loading region boundaries…'}
+                </div>
+              </div>}
               <svg
                 ref={svgRef}
                 viewBox={viewBox}
@@ -346,11 +383,12 @@ export function PhilippinesCoverageMap({ onRequestRegionQuote }: PhilippinesCove
                 onPointerMove={handlePointerMove}
                 onPointerUp={handlePointerUp}
                 onPointerCancel={handlePointerUp}
-                onPointerLeave={() => setTooltip(null)}
-                className={`ph-svg w-full h-full block touch-none ${hasSelection ? 'has-selection' : ''} ${
-                  view.zoom > 1.01 ? 'cursor-grab active:cursor-grabbing' : ''
+                onLostPointerCapture={handlePointerUp}
+                onPointerLeave={() => { if (!dragRef.current?.captured) dragRef.current = null; setTooltip(null); }}
+                className={`ph-svg w-full h-full block ${hasSelection ? 'has-selection' : ''} ${
+                  view.zoom > 1.01 ? 'touch-none cursor-grab active:cursor-grabbing' : 'touch-pan-y'
                 }`}
-                role="img"
+                role="group"
                 aria-label="Interactive map of the Philippines showing Agua Visions Trading delivery regions"
               >
                 <defs>
@@ -369,7 +407,7 @@ export function PhilippinesCoverageMap({ onRequestRegionQuote }: PhilippinesCove
 
                 {/* 18 Regions */}
                 <g>
-                  {orderedRegions.map((reg) => {
+                  {regions.map((reg) => {
                     const info = REGION_COVERAGE[reg.id] ?? { tier: 'nationwide' as DeliveryTier, eta: '2–5 Days' };
                     const isSelected = hasSelection && reg.id === selectedId;
                     return (
@@ -378,6 +416,7 @@ export function PhilippinesCoverageMap({ onRequestRegionQuote }: PhilippinesCove
                         d={reg.path}
                         tabIndex={0}
                         role="button"
+                        aria-pressed={isSelected}
                         aria-label={`${reg.name} — ${info.eta}`}
                         className={`map-region tier-${info.tier} ${isSelected ? 'is-selected' : ''}`}
                         onMouseMove={(e) => handleShowTooltip(e, `${reg.name} • ${info.eta}`)}
@@ -482,79 +521,25 @@ export function PhilippinesCoverageMap({ onRequestRegionQuote }: PhilippinesCove
             </div>
           </div>
 
-          {/* Right Column: Selected Region Detail + All 18 Regions Quick Jump */}
-          <div className="flex flex-col gap-5">
-            <div className="p-6 sm:p-7 rounded-3xl bg-white dark:bg-[#0B1D28] border border-slate-900/10 dark:border-sky-300/15 shadow-sm">
-              <div className="flex items-center justify-between flex-wrap gap-2 mb-3.5">
-                <span className={`px-3 py-1 rounded-full text-xs font-bold ${TIER_BADGE_CLASS[activeInfo.tier]}`}>
-                  {activeInfo.tierLabel}
+          <aside className="min-w-0 rounded-3xl border border-slate-900/10 bg-white p-4 shadow-sm dark:border-sky-300/15 dark:bg-[#0B1D28] sm:p-5" aria-labelledby="delivery-regions-title">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <h3 id="delivery-regions-title" className="text-lg font-extrabold text-slate-950 dark:text-sky-50">Delivery regions</h3>
+                <span className="rounded-full bg-teal-100 px-2.5 py-1 text-xs font-bold text-teal-800 dark:bg-teal-500/15 dark:text-teal-200" role="status">
+                  {visibleRegionIds.length} {visibleRegionIds.length === 1 ? 'region' : 'regions'}
                 </span>
-                <span className="font-mono text-xs font-medium text-slate-400">{activeInfo.code}</span>
               </div>
-
-              <h3 className="text-xl font-extrabold tracking-tight text-slate-950 dark:text-sky-50 mb-2">
-                {activeInfo.title}
-              </h3>
-              <p className="text-sm text-slate-600 dark:text-slate-300/85 mb-5">{activeInfo.desc}</p>
-
-              <div className="grid sm:grid-cols-2 gap-3 mb-5">
-                <div className="p-3.5 rounded-xl bg-[#F3F8FC] dark:bg-[#07151F] border border-slate-900/8 dark:border-sky-300/12">
-                  <span className="block font-mono text-[0.66rem] uppercase tracking-wider text-slate-400 mb-0.5">
-                    Estimated Dispatch
-                  </span>
-                  <strong className="text-sm font-bold text-slate-950 dark:text-sky-50">{activeInfo.eta}</strong>
-                </div>
-                <div className="p-3.5 rounded-xl bg-[#F3F8FC] dark:bg-[#07151F] border border-slate-900/8 dark:border-sky-300/12">
-                  <span className="block font-mono text-[0.66rem] uppercase tracking-wider text-slate-400 mb-0.5">
-                    Key Areas Served
-                  </span>
-                  <strong className="text-sm font-bold text-slate-950 dark:text-sky-50">{activeInfo.areas}</strong>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap gap-2 mb-6">
-                {['Ophthalmic Eye Drops', 'Medicines & Vaccines', 'Office Supplies', 'PhilGEPS / LGU Bids'].map(
-                  (tag) => (
-                    <span
-                      key={tag}
-                      className="px-2.5 py-1 rounded-full bg-sky-100/70 dark:bg-[#132C3C] text-xs font-semibold text-slate-800 dark:text-sky-100"
-                    >
-                      {tag}
-                    </span>
-                  )
-                )}
-              </div>
-
-              <button
-                type="button"
-                onClick={() => onRequestRegionQuote(activeInfo.title)}
-                className="w-full py-3.5 px-5 rounded-full bg-gradient-to-r from-sky-600 to-sky-700 hover:from-sky-500 hover:to-sky-600 text-white text-sm font-bold inline-flex items-center justify-center gap-2 shadow-[0_10px_24px_-6px_rgba(2,132,199,0.5)] cursor-pointer transition-all"
-              >
-                <span>Request Quote for This Area</span>
-                <ArrowRight size={16} />
-              </button>
-            </div>
-
-            {/* All 18 Regions Quick Jump List */}
-            <div className="p-6 rounded-3xl bg-white dark:bg-[#0B1D28] border border-slate-900/10 dark:border-sky-300/15 shadow-sm">
-              <div className="flex items-center justify-between mb-3.5">
-                <span className="font-mono text-[0.7rem] font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">
-                  QUICK JUMP • ALL 18 PH REGIONS
-                </span>
-                <button
-                  type="button"
-                  onClick={resetToFullMap}
-                  className="text-xs font-bold text-sky-600 dark:text-sky-400 hover:underline cursor-pointer"
-                >
-                  Show All PH
-                </button>
-              </div>
+              <label className="relative mb-3 block">
+                <Search aria-hidden="true" size={16} className="pointer-events-none absolute left-3 top-3 text-slate-500 dark:text-slate-300" />
+                <input type="search" aria-label="Search delivery regions" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search region, province or city"
+                  className="w-full rounded-xl border border-slate-900/15 bg-[#F3F8FC] py-2.5 pl-9 pr-3 text-sm text-slate-950 focus-visible:outline-2 focus-visible:outline-sky-600 dark:border-sky-300/20 dark:bg-[#07151F] dark:text-sky-50" />
+              </label>
+              {!visibleRegionIds.length && <p className="py-4 text-sm text-slate-700 dark:text-slate-300">No regions match this search. Try a region name or province, or <button type="button" className="font-bold underline" onClick={() => setSearch('')}>clear the search</button>.</p>}
 
               <div
                 ref={hubListRef}
-                className="grid sm:grid-cols-2 gap-2 max-h-[230px] overflow-y-auto pr-1 [scrollbar-width:thin]"
+                className="grid gap-2 max-h-[272px] overflow-y-auto p-1 [scrollbar-width:thin]"
               >
-                {QUICK_JUMP_ORDER.map((regId) => {
+                {visibleRegionIds.map((regId) => {
                   const info = REGION_COVERAGE[regId];
                   const active = selectedId === regId;
                   return (
@@ -564,6 +549,7 @@ export function PhilippinesCoverageMap({ onRequestRegionQuote }: PhilippinesCove
                         chipRefs.current[regId] = el;
                       }}
                       type="button"
+                      aria-pressed={active}
                       onClick={() => focusRegion(regId)}
                       className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border text-left transition-all cursor-pointer ${
                         active
@@ -572,12 +558,12 @@ export function PhilippinesCoverageMap({ onRequestRegionQuote }: PhilippinesCove
                       }`}
                     >
                       <span className={`w-2 h-2 rounded-full shrink-0 ${TIER_DOT_CLASS[info.tier]}`} />
-                      <span className="text-xs font-bold text-slate-950 dark:text-sky-50 flex-1 truncate">
+                      <span className="min-w-0 flex-1 text-xs font-bold text-slate-950 dark:text-sky-50">
                         {info.shortLabel}
                       </span>
                       <span
                         className={`font-mono text-[0.65rem] font-semibold whitespace-nowrap ${
-                          active ? 'text-sky-700 dark:text-sky-300' : 'text-slate-400'
+                          active ? 'text-sky-700 dark:text-sky-300' : 'text-slate-600 dark:text-slate-300'
                         }`}
                       >
                         {info.shortEta}
@@ -586,8 +572,27 @@ export function PhilippinesCoverageMap({ onRequestRegionQuote }: PhilippinesCove
                   );
                 })}
               </div>
-            </div>
-          </div>
+              <section aria-label="Selected delivery region" className="mt-4 border-t border-slate-900/10 pt-4 dark:border-sky-300/15">
+                <div aria-live="polite">
+                  {activeInfo ? <>
+                    <div className="mb-2 flex flex-wrap items-center gap-2">
+                      <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${TIER_BADGE_CLASS[activeInfo.tier]}`}>{activeInfo.tierLabel}</span>
+                      {deliveryRegionId === activeInfo.id && <span className="text-xs font-semibold text-teal-800 dark:text-teal-200">Selected for your RFQ</span>}
+                    </div>
+                    <h4 className="mb-1 text-lg font-extrabold text-slate-950 dark:text-sky-50">{activeInfo.title}</h4>
+                    <p className="text-sm text-slate-600 dark:text-slate-300">{activeInfo.desc}</p>
+                    <dl className="mt-3 grid gap-2 sm:grid-cols-2">
+                      <div className="rounded-lg bg-[#F3F8FC] p-2.5 dark:bg-[#07151F]"><dt className="text-xs text-slate-600 dark:text-slate-300">Estimated dispatch</dt><dd className="text-sm font-bold">{activeInfo.eta}</dd></div>
+                      <div className="rounded-lg bg-[#F3F8FC] p-2.5 dark:bg-[#07151F]"><dt className="text-xs text-slate-600 dark:text-slate-300">Key areas served</dt><dd className="text-sm font-bold">{activeInfo.areas}</dd></div>
+                    </dl>
+                  </> : <p className="text-sm text-slate-600 dark:text-slate-300">Select a region to see its service areas and estimated dispatch.</p>}
+                </div>
+                {activeInfo && <button type="button" onClick={() => onRequestRegionQuote(activeInfo.id)}
+                  className="mt-4 inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#075E65] px-4 py-2 text-sm font-bold text-white hover:bg-[#064E54] dark:bg-teal-300 dark:text-[#102D40] dark:hover:bg-teal-200">
+                  Request quote for this area <ArrowRight size={16} aria-hidden="true" />
+                </button>}
+              </section>
+          </aside>
         </div>
       </div>
     </section>

@@ -6,6 +6,7 @@ import { Catalog } from './components/Catalog';
 import type { QuoteItem, RfqSnapshot } from './components/QuoteSection';
 import { FloatingChrome, Footer, PrintRfqSheet, QuoteDrawer, type ToastItem } from './components/QuoteDrawer';
 import type { ProductCategory } from './data/catalog';
+import { REGION_COVERAGE } from './data/regions';
 
 const Standards = lazy(() => import('./components/Standards').then((m) => ({ default: m.Standards })));
 const PhilippinesCoverageMap = lazy(() =>
@@ -17,6 +18,21 @@ const TestimonialsAndFaq = lazy(() =>
 const QuoteSection = lazy(() => import('./components/QuoteSection').then((m) => ({ default: m.QuoteSection })));
 
 const THEME_KEY = 'avt-theme';
+const MAX_QUOTE_QUANTITY = 9999;
+
+function jumpToSection(id: string) {
+  document.getElementById(id)?.scrollIntoView({
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+  });
+}
+
+function RestoreSectionAnchor() {
+  useEffect(() => {
+    const target = document.getElementById(window.location.hash.slice(1));
+    target?.scrollIntoView({ behavior: 'instant' });
+  }, []);
+  return null;
+}
 
 export default function App() {
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
@@ -32,6 +48,7 @@ export default function App() {
   const [catalogFilter, setCatalogFilter] = useState<'all' | ProductCategory>('all');
   const [quoteItems, setQuoteItems] = useState<QuoteItem[]>([]);
   const [quoteNotes, setQuoteNotes] = useState('');
+  const [deliveryRegionId, setDeliveryRegionId] = useState('');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [printSnapshot, setPrintSnapshot] = useState<RfqSnapshot | null>(null);
@@ -65,68 +82,40 @@ export default function App() {
   const quoteTotalUnits = useMemo(() => quoteItems.reduce((sum, it) => sum + it.qty, 0), [quoteItems]);
   const quoteSkus = useMemo(() => new Set(quoteItems.map((it) => it.sku)), [quoteItems]);
 
-  const syncNotesWithItems = useCallback((nextItems: QuoteItem[]) => {
-    if (nextItems.length === 0) return;
-    const lines = ['Selected Catalog Items for Quote:'];
-    nextItems.forEach((it) => lines.push(`• [${it.sku}] ${it.name} — Qty: ${it.qty} unit(s)`));
-    setQuoteNotes(lines.join('\n'));
-  }, []);
-
   const handleAddToQuote = useCallback(
     (sku: string, name: string, qty: number) => {
-      const safeQty = Math.max(1, Math.min(9999, qty));
+      if (!Number.isFinite(qty)) return;
+      const safeQty = Math.max(1, Math.min(MAX_QUOTE_QUANTITY, Math.trunc(qty)));
       setQuoteItems((prev) => {
-        const existing = prev.find((it) => it.sku === sku);
-        const next = existing
-          ? prev.map((it) => (it.sku === sku ? { ...it, qty: it.qty + safeQty } : it))
+        return prev.some((it) => it.sku === sku)
+          ? prev.map((it) => (it.sku === sku ? { ...it, qty: Math.min(MAX_QUOTE_QUANTITY, it.qty + safeQty) } : it))
           : [...prev, { sku, name, qty: safeQty }];
-        syncNotesWithItems(next);
-
-        const total = next.reduce((s, it) => s + it.qty, 0);
-        const toastId = Date.now() + Math.random();
-        setToasts((cur) => [
-          ...cur.slice(-1),
-          {
-            id: toastId,
-            title: `Added ${safeQty > 1 ? `${safeQty}× ` : ''}${name}`,
-            subtitle: `Quote List: ${total} total unit(s)`,
-          },
-        ]);
-        window.setTimeout(() => {
-          setToasts((cur) => cur.filter((t) => t.id !== toastId));
-        }, 4200);
-
-        return next;
       });
+      const toastId = Date.now() + Math.random();
+      setToasts((cur) => [...cur.slice(-1), { id: toastId, title: 'Quote list updated', subtitle: name }]);
+      window.setTimeout(() => setToasts((cur) => cur.filter((t) => t.id !== toastId)), 4200);
     },
-    [syncNotesWithItems]
+    []
   );
 
   const handleUpdateQty = useCallback(
     (sku: string, delta: number) => {
-      setQuoteItems((prev) => {
-        const next = prev
-          .map((it) => (it.sku === sku ? { ...it, qty: it.qty + delta } : it))
-          .filter((it) => it.qty > 0);
-        syncNotesWithItems(next);
-        return next;
-      });
+      setQuoteItems((prev) => prev
+        .map((it) => (it.sku === sku ? { ...it, qty: Math.min(MAX_QUOTE_QUANTITY, it.qty + delta) } : it))
+        .filter((it) => it.qty > 0));
     },
-    [syncNotesWithItems]
+    []
   );
 
   const handleJumpToCategory = useCallback((cat: ProductCategory) => {
     setCatalogFilter(cat);
-    document.getElementById('catalog')?.scrollIntoView({ behavior: 'smooth' });
+    jumpToSection('catalog');
   }, []);
 
-  const handleRequestRegionQuote = useCallback((regionTitle: string) => {
-    setQuoteNotes((prev) => {
-      if (prev.includes(regionTitle)) return prev;
-      const prefix = `Delivery Area: ${regionTitle}\n`;
-      return prev ? `${prefix}${prev}` : `${prefix}Items needed: `;
-    });
-    document.getElementById('quote-section')?.scrollIntoView({ behavior: 'smooth' });
+  const handleRequestRegionQuote = useCallback((regionId: string) => {
+    if (!Object.hasOwn(REGION_COVERAGE, regionId)) return;
+    setDeliveryRegionId(regionId);
+    jumpToSection('quote-section');
   }, []);
 
   const handlePrintSnapshot = useCallback((snap: RfqSnapshot) => {
@@ -142,10 +131,11 @@ export default function App() {
       workEmail: '',
       categoryKey: 'all',
       categoryLabel: 'All Divisions',
+      deliveryArea: REGION_COVERAGE[deliveryRegionId]?.title ?? '',
       notes: quoteNotes,
       items: quoteItems,
     });
-  }, [handlePrintSnapshot, quoteItems, quoteNotes]);
+  }, [handlePrintSnapshot, quoteItems, quoteNotes, deliveryRegionId]);
 
   return (
     <div className="min-h-screen bg-[#F3F8FC] dark:bg-[#06121A] text-slate-950 dark:text-sky-50">
@@ -167,15 +157,18 @@ export default function App() {
         />
         <Suspense fallback={null}>
           <Standards />
-          <PhilippinesCoverageMap onRequestRegionQuote={handleRequestRegionQuote} />
+          <PhilippinesCoverageMap deliveryRegionId={deliveryRegionId} onRequestRegionQuote={handleRequestRegionQuote} />
           <TestimonialsAndFaq />
           <QuoteSection
             quoteItems={quoteItems}
             quoteNotes={quoteNotes}
+            deliveryRegionId={deliveryRegionId}
+            onDeliveryRegionChange={setDeliveryRegionId}
             onQuoteNotesChange={setQuoteNotes}
-            onClearQuoteItems={() => setQuoteItems([])}
+            onClearQuoteItems={() => setQuoteItems((current) => current === quoteItems ? [] : current)}
             onPrintSnapshot={handlePrintSnapshot}
           />
+          <RestoreSectionAnchor />
         </Suspense>
       </main>
 
@@ -188,7 +181,7 @@ export default function App() {
         onUpdateQty={handleUpdateQty}
         onProceedToForm={() => {
           setDrawerOpen(false);
-          document.getElementById('quote-section')?.scrollIntoView({ behavior: 'smooth' });
+          jumpToSection('quote-section');
         }}
         onPrintCurrent={handlePrintCurrentDrawer}
       />

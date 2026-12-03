@@ -120,9 +120,11 @@ html[data-theme="dark"] .hero-grid-bg {
   outline: none;
 }
 
-.map-region:focus-visible {
-  stroke: #38BDF8;
-  stroke-width: 2.4px;
+.ph-svg .map-region:focus-visible,
+.ph-svg g[role="button"]:focus-visible circle:last-child {
+  stroke: #FBBF24;
+  stroke-width: 3px;
+  vector-effect: non-scaling-stroke;
 }
 
 .map-region.tier-hq { fill: #0369A1; }

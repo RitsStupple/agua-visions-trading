@@ -354,6 +354,7 @@ export function PrintRfqSheet({ snapshot }: { snapshot: RfqSnapshot | null }) {
         <div><strong>Requested By:</strong> {snapshot?.fullName || '_________________________'}</div>
         <div><strong>Email:</strong> {snapshot?.workEmail || '_________________________'}</div>
         <div><strong>Category:</strong> {snapshot?.categoryLabel || 'All Divisions'}</div>
+        <div className="col-span-2"><strong>Delivery area:</strong> {snapshot?.deliveryArea || 'To be confirmed'}</div>
       </div>
 
       <table className="w-full border-collapse mb-4 text-xs">

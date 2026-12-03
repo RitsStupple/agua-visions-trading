@@ -24,11 +24,13 @@ export async function onRequestPost(context) {
   const jsonHeaders = {
     'Content-Type': 'application/json; charset=utf-8',
     'X-Content-Type-Options': 'nosniff',
+    'Cache-Control': 'no-store',
   };
 
   let payload;
   try {
     payload = await request.json();
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) throw new TypeError('Expected a JSON object');
   } catch {
     return new Response(JSON.stringify({ ok: false, error: 'Invalid JSON payload.' }), {
       status: 400,
@@ -48,7 +50,7 @@ export async function onRequestPost(context) {
   const organization = sanitizeText(payload.organization, 140);
   const workEmail = sanitizeText(payload.workEmail, 120);
   const interestCategory = sanitizeText(payload.interestCategory, 40) || 'all';
-  const quoteNotes = sanitizeText(payload.quoteNotes, 2000);
+  const quoteNotes = sanitizeText(payload.quoteNotes, 6000);
   const refCode = sanitizeText(payload.refCode, 20) || `#AVT-${Math.floor(1000 + Math.random() * 9000)}`;
 
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
