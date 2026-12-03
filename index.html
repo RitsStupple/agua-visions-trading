@@ -125,6 +125,18 @@
       </nav>
 
       <div class="nav-actions">
+        <button type="button" class="theme-toggle-btn" id="themeToggle" aria-label="Switch to dark mode" aria-pressed="false" title="Toggle Dark / Light Mode">
+          <span class="theme-toggle-icons" aria-hidden="true">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+          </span>
+        </button>
+
         <button type="button" class="quote-drawer-trigger" id="openQuoteDrawer" aria-label="Open Quote Inquiry List">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
@@ -157,6 +169,7 @@
       <div class="hero-ambient" aria-hidden="true">
         <div class="ambient-orb orb-1"></div>
         <div class="ambient-orb orb-2"></div>
+        <div class="ambient-orb orb-3"></div>
         <div class="hero-grid-pattern"></div>
       </div>
 
@@ -971,26 +984,26 @@
 
               <div class="form-row-2">
                 <div class="form-field">
-                  <label for="fullName">Full Name *</label>
+                  <label for="fullName">Full Name&nbsp;<span class="req-star" aria-hidden="true">*</span></label>
                   <input type="text" id="fullName" name="fullName" placeholder="e.g. Juan Dela Cruz" maxlength="100" autocomplete="name" required />
                 </div>
                 <div class="form-field">
-                  <label for="organization">Hospital / Clinic / Pharmacy / Office *</label>
-                  <input type="text" id="organization" name="organization" placeholder="e.g. St. Jude Eye &amp; Medical Clinic" maxlength="140" autocomplete="organization" required />
+                  <label for="organization">Hospital / Clinic / Office&nbsp;<span class="req-star" aria-hidden="true">*</span></label>
+                  <input type="text" id="organization" name="organization" placeholder="e.g. St. Jude Eye Clinic" maxlength="140" autocomplete="organization" required />
                 </div>
               </div>
 
               <div class="form-row-2">
                 <div class="form-field">
-                  <label for="workEmail">Email Address *</label>
+                  <label for="workEmail">Email Address&nbsp;<span class="req-star" aria-hidden="true">*</span></label>
                   <input type="email" id="workEmail" name="workEmail" placeholder="name@organization.ph" maxlength="120" autocomplete="email" required />
                 </div>
                 <div class="form-field">
                   <label for="interestCategory">Primary Supply Category</label>
                   <select id="interestCategory" name="interestCategory">
-                    <option value="all">All 3 Divisions (Consolidated Order)</option>
+                    <option value="all">All 3 Divisions (Consolidated)</option>
                     <option value="eyedrops">Ophthalmic Care &amp; Eye Drops</option>
-                    <option value="medicine">Pharmaceuticals, Drugs &amp; Medicines</option>
+                    <option value="medicine">Pharmaceuticals &amp; Medicines</option>
                     <option value="office">Office &amp; Institutional Supplies</option>
                   </select>
                 </div>

@@ -16,6 +16,131 @@
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* --------------------------------------------------------------------------
+     0. DARK / LIGHT MODE THEME MANAGER
+     -------------------------------------------------------------------------- */
+  const THEME_STORAGE_KEY = 'avt-theme';
+
+  const applyTheme = (theme, animate = false) => {
+    const root = document.documentElement;
+    const isDark = theme === 'dark';
+
+    if (animate && !prefersReducedMotion) {
+      root.classList.add('theme-transitioning');
+      window.setTimeout(() => root.classList.remove('theme-transitioning'), 380);
+    }
+
+    if (isDark) {
+      root.setAttribute('data-theme', 'dark');
+    } else {
+      root.removeAttribute('data-theme');
+    }
+
+    const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeColorMeta) {
+      themeColorMeta.setAttribute('content', isDark ? '#06121A' : '#071921');
+    }
+
+    const toggleBtn = document.getElementById('themeToggle');
+    if (toggleBtn) {
+      toggleBtn.setAttribute('aria-pressed', String(isDark));
+      toggleBtn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+      toggleBtn.setAttribute('title', isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode');
+    }
+  };
+
+  // Apply saved or system preference immediately to minimize flash
+  (() => {
+    let saved = null;
+    try {
+      saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    } catch {
+      saved = null;
+    }
+    const systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    applyTheme(saved || (systemDark ? 'dark' : 'light'), false);
+  })();
+
+  const initThemeToggle = () => {
+    const toggleBtn = document.getElementById('themeToggle');
+    const isDarkNow = document.documentElement.getAttribute('data-theme') === 'dark';
+    applyTheme(isDarkNow ? 'dark' : 'light', false);
+
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', () => {
+        const nextTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        applyTheme(nextTheme, true);
+        try {
+          window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+        } catch {
+          // Ignore storage quota / privacy mode errors
+        }
+      });
+    }
+
+    // Sync with OS theme changes if user hasn't manually set a preference
+    if (window.matchMedia) {
+      const media = window.matchMedia('(prefers-color-scheme: dark)');
+      const onMediaChange = (e) => {
+        try {
+          if (window.localStorage.getItem(THEME_STORAGE_KEY)) return;
+        } catch {
+          // Ignore
+        }
+        applyTheme(e.matches ? 'dark' : 'light', true);
+      };
+      if (typeof media.addEventListener === 'function') {
+        media.addEventListener('change', onMediaChange);
+      }
+    }
+  };
+
+  /* --------------------------------------------------------------------------
+     0B. ENHANCED 3D CARD TILT & BUTTON RIPPLE MICRO-INTERACTIONS
+     -------------------------------------------------------------------------- */
+  const initEnhancedAnimations = () => {
+    if (prefersReducedMotion) return;
+
+    // Gentle 3D tilt on cards for fine pointers (desktop)
+    if (!window.matchMedia('(pointer: coarse)').matches) {
+      const tiltCards = document.querySelectorAll('.division-card, .product-card, .testimonial-card');
+      tiltCards.forEach((card) => {
+        card.classList.add('tilt-card');
+
+        card.addEventListener('pointermove', (e) => {
+          const rect = card.getBoundingClientRect();
+          const px = (e.clientX - rect.left) / rect.width - 0.5;
+          const py = (e.clientY - rect.top) / rect.height - 0.5;
+          const maxTilt = 3.2;
+          card.style.setProperty('--tilt-x', `${(-py * maxTilt * 2).toFixed(2)}deg`);
+          card.style.setProperty('--tilt-y', `${(px * maxTilt * 2).toFixed(2)}deg`);
+        });
+
+        card.addEventListener('pointerleave', () => {
+          card.style.setProperty('--tilt-x', '0deg');
+          card.style.setProperty('--tilt-y', '0deg');
+        });
+      });
+    }
+
+    // Tactile click ripple on primary CTA buttons
+    const rippleBtns = document.querySelectorAll('.btn-primary');
+    rippleBtns.forEach((btn) => {
+      btn.addEventListener('pointerdown', (e) => {
+        const rect = btn.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height) * 0.65;
+        const ripple = document.createElement('span');
+        ripple.className = 'btn-ripple';
+        ripple.style.width = `${size}px`;
+        ripple.style.height = `${size}px`;
+        ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+        ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+        btn.appendChild(ripple);
+        window.setTimeout(() => ripple.remove(), 620);
+      });
+    });
+  };
+
+  /* --------------------------------------------------------------------------
      1. PAGE ENTRANCE CHOREOGRAPHY
      -------------------------------------------------------------------------- */
   const initPageEntrance = (onReady) => {
@@ -907,12 +1032,14 @@
      BOOT ALL MODULES
      -------------------------------------------------------------------------- */
   document.addEventListener('DOMContentLoaded', () => {
+    initThemeToggle();
     initPageEntrance(() => {
       initScrollReveals();
     });
     initScrollChrome();
     initMobileMenu();
     initPointerEffects();
+    initEnhancedAnimations();
     initMetricCounters();
     initCatalogFilter();
     initFaqAccordion();
