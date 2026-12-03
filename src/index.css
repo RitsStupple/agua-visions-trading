@@ -109,7 +109,20 @@ html[data-theme="dark"] .hero-grid-bg {
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
   cursor: pointer;
+  outline: none;
   transition: fill 0.25s ease, stroke 0.25s ease, opacity 0.3s ease, filter 0.25s ease;
+}
+
+.map-region:focus,
+.map-region:focus-visible,
+.ph-svg g:focus,
+.ph-svg g:focus-visible {
+  outline: none;
+}
+
+.map-region:focus-visible {
+  stroke: #38BDF8;
+  stroke-width: 2.4px;
 }
 
 .map-region.tier-hq { fill: #0EA5E9; }
