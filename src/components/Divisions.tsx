@@ -56,6 +56,8 @@ export function Divisions({ onSelectDivision }: DivisionsProps) {
                   <img
                     src={div.image}
                     alt={div.imageAlt}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />
                   <span className="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-full bg-[#061821]/75 backdrop-blur-md text-white font-mono text-[0.68rem] font-semibold tracking-wider">

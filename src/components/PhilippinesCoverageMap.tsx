@@ -79,17 +79,45 @@ export function PhilippinesCoverageMap({ onRequestRegionQuote }: PhilippinesCove
   const didPanRef = useRef(false);
 
   useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
     let active = true;
-    fetch('/assets/ph-regions.json')
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error('Failed'))))
-      .then((data: RegionBoundary[]) => {
-        if (active) setRegions(data);
-      })
-      .catch(() => {
-        // Graceful fallback
-      });
+    let fetched = false;
+
+    const loadBoundaries = () => {
+      if (fetched) return;
+      fetched = true;
+      fetch('/assets/ph-regions.json')
+        .then((res) => (res.ok ? res.json() : Promise.reject(new Error('Failed'))))
+        .then((data: RegionBoundary[]) => {
+          if (active) setRegions(data);
+        })
+        .catch(() => {
+          // Graceful fallback
+        });
+    };
+
+    if (!('IntersectionObserver' in window)) {
+      loadBoundaries();
+      return () => {
+        active = false;
+      };
+    }
+
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          loadBoundaries();
+          obs.disconnect();
+        }
+      },
+      { rootMargin: '400px 0px' }
+    );
+    obs.observe(el);
+
     return () => {
       active = false;
+      obs.disconnect();
     };
   }, []);
 

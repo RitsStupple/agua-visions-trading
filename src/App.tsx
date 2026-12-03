@@ -1,14 +1,20 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { Divisions } from './components/Divisions';
 import { Catalog } from './components/Catalog';
-import { Standards } from './components/Standards';
-import { PhilippinesCoverageMap } from './components/PhilippinesCoverageMap';
-import { TestimonialsAndFaq } from './components/TestimonialsAndFaq';
-import { QuoteSection, type QuoteItem, type RfqSnapshot } from './components/QuoteSection';
+import type { QuoteItem, RfqSnapshot } from './components/QuoteSection';
 import { FloatingChrome, Footer, PrintRfqSheet, QuoteDrawer, type ToastItem } from './components/QuoteDrawer';
 import type { ProductCategory } from './data/catalog';
+
+const Standards = lazy(() => import('./components/Standards').then((m) => ({ default: m.Standards })));
+const PhilippinesCoverageMap = lazy(() =>
+  import('./components/PhilippinesCoverageMap').then((m) => ({ default: m.PhilippinesCoverageMap }))
+);
+const TestimonialsAndFaq = lazy(() =>
+  import('./components/TestimonialsAndFaq').then((m) => ({ default: m.TestimonialsAndFaq }))
+);
+const QuoteSection = lazy(() => import('./components/QuoteSection').then((m) => ({ default: m.QuoteSection })));
 
 const THEME_KEY = 'avt-theme';
 
@@ -159,16 +165,18 @@ export default function App() {
           quoteSkus={quoteSkus}
           onAddToQuote={handleAddToQuote}
         />
-        <Standards />
-        <PhilippinesCoverageMap onRequestRegionQuote={handleRequestRegionQuote} />
-        <TestimonialsAndFaq />
-        <QuoteSection
-          quoteItems={quoteItems}
-          quoteNotes={quoteNotes}
-          onQuoteNotesChange={setQuoteNotes}
-          onClearQuoteItems={() => setQuoteItems([])}
-          onPrintSnapshot={handlePrintSnapshot}
-        />
+        <Suspense fallback={null}>
+          <Standards />
+          <PhilippinesCoverageMap onRequestRegionQuote={handleRequestRegionQuote} />
+          <TestimonialsAndFaq />
+          <QuoteSection
+            quoteItems={quoteItems}
+            quoteNotes={quoteNotes}
+            onQuoteNotesChange={setQuoteNotes}
+            onClearQuoteItems={() => setQuoteItems([])}
+            onPrintSnapshot={handlePrintSnapshot}
+          />
+        </Suspense>
       </main>
 
       <Footer onJumpToCategory={handleJumpToCategory} />
